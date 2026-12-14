@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { currencyMY, useText } from "../data/language";
 import { currencies, rates } from "../data/exchangeRates";
 import { useCurrency, validRate } from "../lib/currency";
 import { useLab } from "./common/UI";
@@ -22,35 +23,39 @@ export function RateNote() {
   );
 }
 export default function ExchangeRateSettings() {
+  const t = useText();
   const { market, switchMarket } = useLab();
   const { currency, fx, apply } = useCurrency();
   const [edit, setEdit] = useState(false),
     [error, report] = useState(false);
   return (
-    <div className="marketbar">
+    <div className="marketbar" lang={t("en", "my")}>
       <div className="wrap">
         <label>
-          Operating market{" "}
+          {t("Operating market", "လုပ်ငန်းတည်နေရာ")}
           <select
             value={market}
             onChange={(e) => switchMarket(e.target.value as typeof market)}
           >
-            <option>Myanmar</option>
-            <option>Thailand</option>
+            <option value="Myanmar">{t("Myanmar", "မြန်မာ")}</option>
+            <option value="Thailand">{t("Thailand", "ထိုင်း")}</option>
           </select>
         </label>
         <details key={currency}>
           <summary>
-            <RateNote /> <b>Rate settings</b>
+            <RateNote /> <b>{t("Rate settings", "ငွေလဲနှုန်း သတ်မှတ်ရန်")}</b>
           </summary>
           <article>
-            <small>{currencies[currency]}</small>
+            <small>{t(currencies[currency], currencyMY[currency])}</small>
             {currency === "USD" ? (
-              "USD is the calculation basis. Choose MMK or THB for conversion."
+              t(
+                "USD is the calculation basis. Choose MMK or THB for conversion.",
+                "USD ဖြင့် တွက်ထားပါသည်။ ပြောင်းကြည့်ရန် MMK သို့မဟုတ် THB ကို ရွေးပါ။",
+              )
             ) : (
               <>
                 <label>
-                  Exchange-rate basis
+                  {t("Exchange-rate basis", "ငွေလဲနှုန်း အမျိုးအစား")}
                   <select
                     value={edit ? "Custom" : fx.type}
                     onChange={(e) => {
@@ -65,7 +70,7 @@ export default function ExchangeRateSettings() {
                       .map((r) => (
                         <option key={r.type}>{r.type}</option>
                       ))}
-                    <option value="Custom">Custom</option>
+                    <option value="Custom">{t("Custom", "ကိုယ်တိုင်ထည့်ရန်")}</option>
                   </select>
                 </label>
                 {(edit || fx.type === "Custom") && (
@@ -101,7 +106,7 @@ export default function ExchangeRateSettings() {
                       />
                     </label>
                     <label>
-                      Reference date
+                      {t("Reference date", "ရက်စွဲ")}
                       <input
                         required
                         name="date"
@@ -109,8 +114,12 @@ export default function ExchangeRateSettings() {
                         defaultValue={fx.date}
                       />
                     </label>
-                    <button>Apply custom rate</button>
-                    {error && <p role="alert">Check the rate and date.</p>}
+                    <button>{t("Apply custom rate", "ဤနှုန်းကို သုံးရန်")}</button>
+                    {error && (
+                      <p role="alert">
+                        {t("Check the rate and date.", "နှုန်းနှင့် ရက်စွဲကို စစ်ဆေးပါ။")}
+                      </p>
+                    )}
                   </form>
                 )}
                 <p>

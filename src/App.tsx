@@ -1,6 +1,8 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { Routes, Route, Link, NavLink, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Language, useText, researchLinks } from "./data/language";
+import { Research, Credits, Stories } from "./pages/Documentary";
+import { Menu, X, Globe2, ChevronDown } from "lucide-react";
 import { base, type Model } from "./data/scenarios";
 import { initial, type Meta } from "./lib/export";
 import { Context } from "./components/common/UI";
@@ -16,7 +18,8 @@ const Demo = lazy(() =>
   import("./pages/Overview").then((module) => ({ default: module.Demo })),
 );
 const Process = lazy(() => import("./pages/ProcessToProfit"));
-const Lab = lazy(() => import("./pages/FeasibilityLab"));
+const Lab = lazy(() => import("./pages/Lab"));
+const Community = lazy(() => import("./pages/Community"));
 const Risk = lazy(() => import("./pages/RiskAndOptimization"));
 const Adoption = lazy(() => import("./pages/IndustrialAdoption"));
 const Evidence = lazy(() => import("./pages/ResearchEvidence"));
@@ -29,6 +32,10 @@ const About = lazy(() => import("./pages/About"));
 const MarketIntelligence = lazy(() => import("./pages/MarketIntelligence"));
 const pages = [
   ["/", "Home", Home],
+  ["/community", "For Weavers & Small Enterprises", Community],
+  ["/research", "Our Research", Research],
+  ["/credits", "Photo Credits", Credits],
+  ["/stories", "Stories from the Loom", Stories],
   ["/overview", "60-Second Overview", Overview],
   ["/process", "Process to Profit", Process],
   ["/lab", "Feasibility Lab", Lab],
@@ -48,15 +55,21 @@ function Brand() {
         alt=""
         src={import.meta.env.BASE_URL + "images/mark.svg"}
       />
-      <div>
-        Nexus
-        <br />
-        Economics
-      </div>
+      <span>Nexus Economics</span>
     </Link>
   );
 }
 export default function App() {
+  const [my, setMy] = useState(false);
+  return (
+    <Language.Provider value={my}>
+      <Site my={my} setMy={setMy} />
+    </Language.Provider>
+  );
+}
+function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
+  const t = useText();
+  const [research, expand] = useState(false);
   const [open, toggle] = useState(false),
     [market, switchMarket] = useState<Market>("Myanmar");
   const [records, save] = useState(() => ({
@@ -86,15 +99,16 @@ export default function App() {
       },
     }));
   }
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   useEffect(() => {
     toggle(false);
+    expand(false);
     window.scrollTo(0, 0);
     document.title =
       (pages.find((p) => p[0] === pathname)?.[1] ?? "Page") +
       " | Nexus Economics";
     document.querySelector("main")?.focus({ preventScroll: true });
-  }, [pathname]);
+  }, [pathname, search]);
   function set(v: Model, id?: Meta) {
     if (id && id.scenarioId !== "demo") {
       // Presets change the process while retaining this market’s starting economics.
@@ -123,34 +137,138 @@ export default function App() {
       <Context.Provider
         value={{ m, set, meta, market, switchMarket, restore, overrides }}
       >
+        <a
+          className="skip"
+          href="#main"
+          onClick={(e) => {
+            e.preventDefault();
+            document.querySelector("main")?.focus();
+          }}
+        >
+          Skip to content
+        </a>
         <header
+          lang={my ? "my" : "en"}
           onKeyDown={(e) => {
-            if (e.key === "Escape") toggle(false);
+            if (e.key === "Escape") {
+              if (open)
+                document.querySelector<HTMLButtonElement>(".menu")?.focus();
+              else if (research)
+                document
+                  .querySelector<HTMLButtonElement>(".researchNav button")
+                  ?.focus();
+              expand(false);
+              toggle(false);
+            }
+          }}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) expand(false);
           }}
         >
           <div className="wrap top">
             <Brand />
-            <CurrencySelector />
-            <button
-              className="menu"
-              aria-expanded={open}
-              aria-label="Navigation"
-              aria-controls="nav"
-              onClick={() => toggle(!open)}
+            <nav
+              id="nav"
+              className={open ? "open" : ""}
+              onClick={(e) => {
+                if ((e.target as HTMLElement).closest("a")) {
+                  toggle(false);
+                  expand(false);
+                }
+              }}
             >
-              {open ? <X /> : <Menu />}
-            </button>
-            <nav id="nav" className={open ? "open" : ""}>
-              {pages.slice(0, 9).map(([url, title]) => (
-                <NavLink key={url} onClick={() => toggle(false)} to={url}>
-                  {title}
+              {[
+                ["/", "Home", "ပင်မ"],
+                ["/community", "For Weavers & Enterprises", "ရက်ကန်းလုပ်ငန်းရှင်များ"],
+                ["/lab", "Feasibility Lab", "တွက်ချက်ရန်"],
+                ["/market", "Market Insights", "ဈေးကွက်"],
+              ].map(([url, en, mm]) => (
+                <NavLink to={url} key={url}>
+                  {t(en, mm)}
                 </NavLink>
               ))}
+              <div className="researchNav">
+                <button
+                  aria-expanded={research}
+                  aria-controls="submenu"
+                  onClick={() => expand(!research)}
+                >
+                  {t("Our Research", "သုတေသန")}
+                  <ChevronDown size={15} />
+                </button>
+                {research && (
+                  <div id="submenu">
+                    {researchLinks.map(([url, en, mm]) => (
+                      <Link to={url} key={url}>
+                        {t(en, mm)}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <NavLink to="/about">{t("About", "အကြောင်း")}</NavLink>
             </nav>
+            <div className="utilities">
+              <label className="language">
+                <Globe2 size={18} />
+                <select
+                  aria-label="Language / ဘာသာစကား"
+                  value={my ? "my" : "en"}
+                  onChange={(e) => setMy(e.target.value === "my")}
+                >
+                  <option value="en">EN</option>
+                  <option value="my">မြန်မာ</option>
+                </select>
+              </label>
+              <CurrencySelector />
+              <button
+                className="menu"
+                aria-expanded={open}
+                aria-label={t("Navigation", "စာမျက်နှာများ")}
+                aria-controls="nav"
+                onClick={() => {
+                  toggle(!open);
+                  if (!open)
+                    requestAnimationFrame(() =>
+                      document
+                        .querySelector<HTMLAnchorElement>("#nav a")
+                        ?.focus(),
+                    );
+                }}
+              >
+                {open ? <X /> : <Menu />}
+              </button>
+            </div>
           </div>
         </header>
-        <ExchangeRateSettings key={currency} />
-        <main tabIndex={-1} className={pathname === "/" ? "" : "wrap inner"}>
+        {my && (
+          <div lang="my" className="draft">
+            မြန်မာဘာသာပြန် မူကြမ်း · စစ်ဆေးအတည်ပြုရန် လိုအပ်ပါသည်။ အသေးစိတ် သုတေသနကို
+            အင်္ဂလိပ်ဘာသာဖြင့် ဖော်ပြထားပါသည်။
+          </div>
+        )}
+        {[
+          "/lab",
+          "/market",
+          "/risk",
+          "/process",
+          "/demo",
+          "/evidence",
+          "/brief",
+        ].includes(pathname) && <ExchangeRateSettings key={currency} />}
+        <main
+          id="main"
+          tabIndex={-1}
+          lang={
+            my &&
+            ["/", "/community", "/lab", "/research", "/evidence"].includes(
+              pathname,
+            )
+              ? "my"
+              : "en"
+          }
+          className={pathname === "/" ? "" : "wrap inner"}
+        >
           <Suspense fallback={<p role="status">Loading…</p>}>
             <Routes>
               {pages.map(([url, , Page]) => (
@@ -174,9 +292,13 @@ export default function App() {
           <div className="wrap actions">
             <Brand />
             <div>
-              Engineering Sustainability. Evaluating Viability.
-              <br /> Enabling Industrial Transformation.
+              {c.researcher}
+              <br />
+              Independent exploratory research prototype.
+              <br />
+              The Nexus Initiative · SDG 9 and SDG 12
             </div>
+            <Link to="/credits">Photo Credits</Link>
             <Link to="/brief">Research brief</Link>
             <Link to="/evidence">Evidence register</Link>
             <a href={c.cottonNexusUrl}>Cotton Nexus ↗</a>

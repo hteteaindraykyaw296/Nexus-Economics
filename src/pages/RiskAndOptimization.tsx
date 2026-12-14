@@ -47,7 +47,7 @@ export default function Risk() {
             {name}
           </button>
         ))}
-        <Go to="/lab">Return to lab</Go>
+        <Go to="/lab?mode=advanced">Return to lab</Go>
       </div>
       <article>
         <small>E3 / Foreign cost exposure</small>

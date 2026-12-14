@@ -39,8 +39,9 @@ export default function About() {
         <p>
           The researcher supplied the project concept, questions, model
           specifications and illustrative assumptions. AI assisted with software
-          implementation, illustration, writing and testing. Industrial
-          validation remains open.
+          implementation, layout, writing and testing. Documentary photographs
+          are credited to their original creators. Industrial validation remains
+          open.
         </p>
         <Go to="/evidence">Review research evidence</Go>
       </article>

@@ -1,5 +1,7 @@
 import { useCurrency } from "../lib/currency";
-import { useState } from "react";
+import { useLocation } from "react-router-dom";
+import { useText, disclosureMY } from "../data/language";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { limitation } from "../data/markets";
 import { inputRegister } from "../lib/export";
@@ -22,13 +24,24 @@ const method =
 const limits =
   "Assumed inputs and secondary context cannot establish factory profitability. Verify technical relationships, prices and operating conditions before implementation.";
 export default function Evidence() {
+  const { search: query } = useLocation(),
+    t = useText();
+  useEffect(() => {
+    const id = new URLSearchParams(query).get("section");
+    if (id === "register" || id === "method") {
+      const frame = requestAnimationFrame(() =>
+        document.getElementById(id)?.focus(),
+      );
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [query]);
   const tools = useCurrency(),
     { m, market, overrides } = useLab();
   const [q, search] = useState("");
   return (
     <>
       <Title name="Research & Evidence">{subtitle}</Title>
-      <h2>Research perimeter</h2>
+      <h2>{t("Research perimeter", "သုတေသန နယ်ပယ်နှင့် ကန့်သတ်ချက်များ")}</h2>
       <div className="grid">
         <article>
           <h3>In scope</h3>Exploratory techno-economic modelling of simplified
@@ -42,8 +55,13 @@ export default function Evidence() {
           confirmed partnerships.
         </article>
       </div>
-      <p>{limits}</p>
-      <p>{limitation}</p>
+      <p>{t(limits, disclosureMY)}</p>
+      <p>
+        {t(
+          limitation,
+          "ဈေးကွက်အချက်အလက်များဖြင့် လုပ်ငန်းတစ်ခုချင်း၏ ဝယ်လိုအားနှင့် အမြတ်ကို အတည်မပြုနိုင်ပါ။ ဈေးနှုန်း၊ ထုတ်လုပ်စရိတ်နှင့် ဝယ်လိုအားတို့ကို လက်တွေ့ကွင်းဆင်း စစ်ဆေးရန် လိုအပ်ပါသည်။",
+        )}
+      </p>
       <Link to="/market">Regional evidence and exchange-rate sources →</Link>
       <details>
         <summary>Current {market} assumptions · E3</summary>
@@ -74,7 +92,9 @@ export default function Evidence() {
         />
       </details>
       <Go to="/brief">Print research brief</Go>
-      <h2>Research methodology</h2>
+      <h2 tabIndex={-1} id="method">
+        Research methodology
+      </h2>
       <p>{method}</p>
       <details>
         <summary>Equations and financial assumptions</summary>
@@ -131,7 +151,9 @@ export default function Evidence() {
           ]}
         />
       </details>
-      <h2>Evidence register</h2>
+      <h2 tabIndex={-1} id="register">
+        Evidence register
+      </h2>
       <p>
         Original Myanmar default inputs and outputs only. No E1 published
         empirical measurements are used. E2 provides context, E3 records
@@ -173,6 +195,7 @@ export default function Evidence() {
   );
 }
 export function Brief() {
+  const t = useText();
   const { money } = useCurrency();
   const { m, meta, market } = useLab(),
     r = calculate(m);
@@ -180,7 +203,7 @@ export function Brief() {
     <div className="brief">
       <div className="actions">
         <button onClick={() => window.print()}>Print / Save as PDF</button>
-        <Link to="/lab">Edit current scenario</Link>
+        <Link to="/lab?mode=advanced">Edit current scenario</Link>
       </div>
       <section>
         <small>The Nexus Initiative / Research brief · 01</small>
@@ -207,7 +230,12 @@ export function Brief() {
           Sold kg × effective price → revenue → surplus → investment screening
         </article>
         <p>{method}</p>
-        <p>{limitation}</p>
+        <p>
+          {t(
+            limitation,
+            "ဈေးကွက်အချက်အလက်များဖြင့် လုပ်ငန်းတစ်ခုချင်း၏ ဝယ်လိုအားနှင့် အမြတ်ကို အတည်မပြုနိုင်ပါ။ ဈေးနှုန်း၊ ထုတ်လုပ်စရိတ်နှင့် ဝယ်လိုအားတို့ကို လက်တွေ့ကွင်းဆင်း စစ်ဆေးရန် လိုအပ်ပါသည်။",
+          )}
+        </p>
         <p>
           Annual benefit equals 12 times the monthly surplus change. Discount
           year-end benefits as cash flows and subtract upfront capital. Check

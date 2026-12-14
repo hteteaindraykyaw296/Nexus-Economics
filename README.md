@@ -6,7 +6,7 @@ A preliminary techno-economic and multi-objective decision-support framework for
 
 > Under what technical, economic, and operational conditions can Myanmar's small and medium-sized textile enterprises adopt resource-efficient production technologies while maintaining product quality and industrial competitiveness?
 
-[Cotton Nexus](https://hteteaindraykyaw296.github.io/Inle-Cotton-/) explores cotton processing. This separate companion connects engineering quantities to operating costs, quality, investment recovery and adoption. It follows Cotton Nexus V2 typography and evidence conventions with its own mark and conceptual SVG drawing.
+[Cotton Nexus](https://hteteaindraykyaw296.github.io/Inle-Cotton-/) explores cotton processing. This separate companion connects engineering quantities to operating costs, quality, investment recovery and adoption. It shares the research initiative and evidence conventions while using its own documentary layout.
 
 ## Getting started
 
@@ -25,9 +25,23 @@ Open the Vite development URL or the production preview at http://localhost:4173
 ## Project map
 
 - src/pages contains the overview, six-step demo, process map, feasibility lab, sensitivity and finite Pareto explorer, adoption matrix, evidence register, printable two-page research and management brief, and researcher statement.
-- src/components contains shared UI, controls, charts and illustration. src/styles contains the local font setup, responsive and A4 print styles.
+- src/components contains shared UI, controls, charts and documentary photography. src/styles contains the local font setup, responsive and A4 print styles.
 - src/data contains assumptions, project links, adoption ratings and evidence. src/lib implements the pure engine, input validation, interchange, sensitivity and dominance. src/tests checks equations and edge cases.
 - public/licenses contains the local font licences. .github/workflows/deploy.yml builds and publishes dist.
+
+## Workshop guide and accessibility
+
+Use #/community for workshop questions, #/lab for the five-step calculator and #/lab?mode=advanced for complete analysis and exports. Both modes use the same in-memory model. Advanced charts load on demand. Settings are available on the analysis pages. The language selector switches the core visitor experience between English and draft Unicode Burmese. The Burmese copy has not been reviewed by a fluent speaker. Advanced research, photo credits and some source information remain in English. Translation strings for the simple inputs live in src/data/simpleFields.ts. No analytics or business data submission is included.
+
+## Documentary credits
+
+All four Commons originals were inspected on 14 December 2026. Their photographers license them under [CC BY-SA 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/). Local images retain that license, with full frames resized to 640 and 1440 pixels wide, metadata stripped and WebP compression applied. See src/data/mediaCredits.ts and #/credits for dates, locations and restrictions on interpretation.
+
+- [Hand-weaving in Myanmar](https://commons.wikimedia.org/wiki/File:Hand-weaving_in_Myanmar.jpg) by AVATRAVA
+- [Weaving Inle 1](https://commons.wikimedia.org/wiki/File:Weaving_Inle_1.jpg) and [Weaving Inle 4](https://commons.wikimedia.org/wiki/File:Weaving_Inle_4.jpg) by Philip Nalangan
+- [Traditional textile work](https://commons.wikimedia.org/wiki/File:Traditional_textile_work.jpg) by Mg Myo Minn Aung
+
+These contextual images establish no financial, social or participatory findings. The geometric brand mark and divider do not represent a specific textile tradition. The external video links in #/stories have no embedded content or reproduced stills.
 
 ## Regional model
 
@@ -81,4 +95,4 @@ Use a separate public repository named nexus-economics. Select Settings → Page
 
 ## Attribution
 
-The researcher supplied the concept, questions and model specifications. AI assisted with coding, text, illustration and tests. The preliminary results require independent engineering and financial review.
+The researcher supplied the concept, questions and model specifications. AI assisted with coding, layout, text, draft Burmese translation and tests. The preliminary results require independent engineering and financial review.

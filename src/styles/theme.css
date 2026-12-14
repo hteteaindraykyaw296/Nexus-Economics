@@ -1,16 +1,16 @@
 @font-face {
-  font-family: "Cormorant Garamond";
-  font-weight: 500 700;
+  font-family: "Lora";
+  font-weight: 400 700;
   font-display: swap;
-  src: url("@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2")
+  src: url("@fontsource-variable/lora/files/lora-latin-wght-normal.woff2")
     format("woff2");
 }
 @font-face {
-  font-family: "Cormorant Garamond";
-  font-weight: 500 700;
+  font-family: "Lora";
+  font-weight: 400 700;
   font-style: italic;
   font-display: swap;
-  src: url("@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-italic.woff2")
+  src: url("@fontsource-variable/lora/files/lora-latin-wght-italic.woff2")
     format("woff2");
 }
 @font-face {
@@ -27,14 +27,32 @@
   src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2")
     format("woff2");
 }
+@font-face {
+  font-family: Myanmar;
+  src: url("@fontsource/noto-sans-myanmar/files/noto-sans-myanmar-myanmar-400-normal.woff2")
+    format("woff2");
+  font-display: swap;
+  unicode-range: U+1000-109F, U+A9E0-A9FF, U+AA60-AA7F;
+}
 :root {
-  --wine: #861b32;
-  --gold: #d9a441;
-  --bg: #faf8f3;
-  --line: #dedbd2;
-  --teal: #176964;
-  --ink: #262523;
-  --muted: #535c64;
-  --serif: "Cormorant Garamond", Georgia, serif;
-  --mono: "IBM Plex Mono", monospace;
+  --cotton: #f5efe3;
+  --paper: #fffdf8;
+  --terracotta: #974f37;
+  --forest: #465846;
+  --loom-gold: #c49b56;
+  --burgundy: #532f32;
+  --ink: #292d29;
+  --muted: #62685f;
+  --border: #d9cdba;
+  --success: #356345;
+  --warning: #9b5b21;
+  --danger: #9b3838;
+  --radius: 12px;
+  --wine: var(--burgundy);
+  --gold: var(--loom-gold);
+  --bg: var(--paper);
+  --line: var(--border);
+  --teal: var(--forest);
+  --serif: "Lora", Myanmar, Georgia, serif;
+  --mono: "IBM Plex Mono", Myanmar, monospace;
 }

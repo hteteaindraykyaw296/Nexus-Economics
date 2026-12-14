@@ -1,0 +1,155 @@
+import type { Field } from "./scenarios";
+export const simpleFields: Partial<
+  Record<Field, [string, string, string, string]>
+> = {
+  capacity: [
+    "Maximum monthly output",
+    "တစ်လ အများဆုံးထုတ်နိုင်သည့် ပမာဏ",
+    "Include cloth that may need to be set aside.",
+    "အရည်အသွေးမမီနိုင်သော အထည်ပါ ထည့်တွက်ပါ။",
+  ],
+  volume: [
+    "Planned monthly output",
+    "တစ်လ ထုတ်လုပ်မည့် ပမာဏ",
+    "Enter the weight before quality checks. Output stops at capacity.",
+    "အရည်အသွေး မစစ်မီ အလေးချိန်ကို ထည့်ပါ။ အများဆုံးထုတ်နိုင်သည့်ပမာဏထက် မကျော်ပါ။",
+  ],
+  defect: [
+    "Below the intended quality",
+    "အရည်အသွေး မမီသည့် ရာခိုင်နှုန်း",
+    "The share you cannot sell at the intended quality. It earns no sales here.",
+    "သတ်မှတ်အရည်အသွေး မမီ၍ မရောင်းနိုင်သည့် အချိုးဖြစ်သည်။ ရငွေ သုညဟု ယူဆထားသည်။",
+  ],
+  other: [
+    "Yarn and other supplies",
+    "ချည်နှင့် အခြားကုန်ကြမ်း",
+    "Cost per kg of cloth. Leave out items listed separately.",
+    "အထည်တစ်ကီလိုအတွက် ကုန်ကျငွေ။ သီးခြားထည့်ပြီးသား စရိတ်များကို မထည့်ပါနှင့်။",
+  ],
+  labour: [
+    "Pay for work",
+    "လုပ်အားခ",
+    "Divide monthly pay by gross kg. Include your own time if relevant.",
+    "လစဉ်လုပ်အားခကို ထုတ်လုပ်သည့် ကီလိုဖြင့် စားပါ။ ကိုယ်ပိုင်လုပ်အားကိုလည်း ထည့်နိုင်သည်။",
+  ],
+  fixed: [
+    "Monthly overhead",
+    "လစဉ် ပုံသေစရိတ်",
+    "Rent and other bills that remain when work stops.",
+    "အလုပ်ရပ်ထားလည်း ပေးရသည့် ငှားရမ်းခနှင့် အခြားစရိတ်များ။",
+  ],
+  water: [
+    "Water used",
+    "ရေသုံးစွဲမှု",
+    "Litres used per kg of cloth.",
+    "အထည်တစ်ကီလိုအတွက် သုံးသည့်ရေလီတာ။",
+  ],
+  waterPrice: [
+    "Water price",
+    "ရေဖိုး",
+    "One cubic metre is 1,000 litres.",
+    "ရေတစ်ကုဗမီတာတွင် လီတာ ၁၀၀၀ ရှိသည်။",
+  ],
+  heat: [
+    "Heat used",
+    "အပူစွမ်းအင်သုံးစွဲမှု",
+    "Heat for dyeing or drying per kg.",
+    "ဆေးဆိုးရန် သို့မဟုတ် အခြောက်ခံရန် အထည်တစ်ကီလိုအတွက် သုံးသည့် အပူ။",
+  ],
+  heatPrice: [
+    "Heating price",
+    "အပူစွမ်းအင်ခ",
+    "Cost per unit of heat.",
+    "အပူစွမ်းအင် တစ်ယူနစ်အတွက် ကျသင့်ငွေ။",
+  ],
+  electric: [
+    "Electricity used",
+    "လျှပ်စစ်သုံးစွဲမှု",
+    "Power per kg, excluding heating counted above.",
+    "အထက်တွင် ထည့်တွက်ထားသည့် အပူမှလွဲ၍ တစ်ကီလိုအတွက် လျှပ်စစ်သုံးစွဲမှု။",
+  ],
+  powerPrice: [
+    "Electricity price",
+    "လျှပ်စစ်မီတာခ",
+    "Price per unit on your bill.",
+    "မီတာဘေလ်ပေါ်မှ တစ်ယူနစ်စျေး။",
+  ],
+  chemical: [
+    "Dyes and other chemicals",
+    "ဆိုးဆေးနှင့် ဓာတုပစ္စည်းများ",
+    "Weight used per kg of cloth.",
+    "အထည်တစ်ကီလိုအတွက် သုံးသည့် အလေးချိန်။",
+  ],
+  chemicalPrice: [
+    "Dye and chemical price",
+    "ဆိုးဆေးနှင့် ဓာတုပစ္စည်းဖိုး",
+    "Average price per kg of these materials.",
+    "ပစ္စည်းတစ်ကီလို ပျမ်းမျှဈေး။",
+  ],
+  demand: [
+    "Monthly demand",
+    "လစဉ် ဝယ်လိုအား",
+    "How many kg might customers buy? Try a smaller order too.",
+    "ဝယ်သူများ တစ်လ ဘယ်နှကီလို ဝယ်နိုင်သလဲ။ အနည်းငယ်ဖြင့်လည်း စမ်းပါ။",
+  ],
+  price: [
+    "Selling price",
+    "ရောင်းဈေး",
+    "Amount received per kg sold.",
+    "ရောင်းရသည့် တစ်ကီလိုအတွက် ရငွေ။",
+  ],
+  holding: [
+    "Storage cost",
+    "သိုလှောင်စရိတ်",
+    "Monthly cost per unsold kg. Use zero if none.",
+    "မရောင်းရသေးသော အထည်တစ်ကီလိုအတွက် လစဉ်စရိတ်။ မရှိလျှင် ၀ ထည့်ပါ။",
+  ],
+  capital: [
+    "Equipment purchase and installation",
+    "စက်ဝယ်ယူခနှင့် တပ်ဆင်ခ",
+    "Total amount needed at the start.",
+    "စတင်ချိန်တွင် လိုအပ်သည့် စုစုပေါင်းငွေ။",
+  ],
+  maintenance: [
+    "Extra monthly upkeep",
+    "လစဉ် ပြုပြင်ထိန်းသိမ်းစရိတ်",
+    "Additional costs for service and repairs.",
+    "စက်အသစ်အတွက် ထပ်ဆောင်းပြင်ဆင်စရိတ်။",
+  ],
+  newWater: [
+    "New water use",
+    "ပြောင်းလဲပြီး ရေသုံးစွဲမှု",
+    "Estimated litres per kg after the change.",
+    "ပြောင်းလဲပြီးနောက် တစ်ကီလိုအတွက် ခန့်မှန်းရေလီတာ။",
+  ],
+  newHeat: [
+    "New heat use",
+    "ပြောင်းလဲပြီး အပူသုံးစွဲမှု",
+    "Heat per kg after the change.",
+    "ပြောင်းလဲပြီးနောက် တစ်ကီလိုအတွက် အပူ။",
+  ],
+  newElectric: [
+    "New electricity use",
+    "ပြောင်းလဲပြီး လျှပ်စစ်သုံးစွဲမှု",
+    "Electricity per kg after the change.",
+    "ပြောင်းလဲပြီးနောက် တစ်ကီလိုအတွက် လျှပ်စစ်။",
+  ],
+  newChemical: [
+    "New dye and chemical use",
+    "ပြောင်းလဲပြီး ဆေးသုံးစွဲမှု",
+    "Amount per kg after the change.",
+    "ပြောင်းလဲပြီးနောက် တစ်ကီလိုအတွက် သုံးသည့် ပမာဏ။",
+  ],
+  newDefect: [
+    "Below quality after the change",
+    "ပြောင်းလဲပြီး အရည်အသွေး မမီသည့် ရာခိုင်နှုန်း",
+    "Allow for changes in colour or finish.",
+    "အရောင်နှင့် အချောသတ် ပြောင်းလဲမှုများကို ထည့်စဉ်းစားပါ။",
+  ],
+  downtime: [
+    "Time lost after the change",
+    "ပြောင်းလဲပြီး အလုပ်ရပ်ချိန်",
+    "Share of production lost to interruptions.",
+    "အလုပ်ရပ်နားရ၍ ထုတ်လုပ်မှု လျော့သည့်အချိုး။",
+  ],
+};

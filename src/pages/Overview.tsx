@@ -116,7 +116,7 @@ export default function Overview() {
         <button disabled={i === 5} onClick={() => jump(i + 1)}>
           Next
         </button>
-        <Go to="/lab">Try the Model Yourself</Go>
+        <Go to="/lab?mode=advanced">Try the Model Yourself</Go>
       </div>
     </>
   );
@@ -228,7 +228,7 @@ export function Demo() {
         ) : (
           <Link
             className="btn"
-            to="/lab"
+            to="/lab?mode=advanced"
             onClick={() =>
               set(m, {
                 ...initial,
@@ -250,7 +250,7 @@ export function Demo() {
         >
           Reset demonstration
         </button>
-        <Link to="/lab">Skip demonstration</Link>
+        <Link to="/lab?mode=advanced">Skip demonstration</Link>
       </div>
     </>
   );

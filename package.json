@@ -12,9 +12,10 @@
   "author": "",
   "type": "module",
   "dependencies": {
-    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "@fontsource-variable/lora": "^5.3.1",
     "@fontsource-variable/source-sans-3": "^5.3.2",
     "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/noto-sans-myanmar": "^5.3.1",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

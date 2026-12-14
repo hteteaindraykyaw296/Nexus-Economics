@@ -121,7 +121,7 @@ export default function Process() {
       </label>
       <Link
         className="btn"
-        to="/lab"
+        to="/lab?mode=advanced"
         onClick={() =>
           set(presets[name] ?? { ...base, ...options[name] }, {
             ...initial,
