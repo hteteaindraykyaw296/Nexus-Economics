@@ -1,6 +1,6 @@
 import { fields, type Field, keys, base, presets } from "../../data/scenarios";
 import { validField } from "../../lib/validation";
-import { initial, parseScenario } from "../../lib/export";
+import { initial, parseScenario, validRate } from "../../lib/export";
 import { useLab } from "../common/UI";
 import { useState } from "react";
 export function Controls({
@@ -96,6 +96,58 @@ export function Controls({
         <p>
           All amounts in USD. Downtime reduces intervention output each month.
         </p>
+        <form
+          key={String(meta.mmkPerUsd) + meta.referenceDate}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = new FormData(e.currentTarget);
+            const rate = Number(form.get("rate")),
+              date = String(form.get("date"));
+            if (validRate(rate, date))
+              set(m, { ...meta, mmkPerUsd: rate, referenceDate: date });
+          }}
+        >
+          <label title="Positive display rate, up to ten million">
+            Manual MMK per USD
+            <input
+              name="rate"
+              required
+              type="number"
+              min="0.000001"
+              max="10000000"
+              step="any"
+              defaultValue={meta.mmkPerUsd}
+            />
+          </label>
+          <label title="Date for the manually supplied rate">
+            Rate reference date
+            <input
+              type="date"
+              name="date"
+              min="0001-01-01"
+              max="9999-12-31"
+              required
+              defaultValue={meta.referenceDate}
+            />
+          </label>
+          <button>Show MMK equivalents</button>
+          {meta.mmkPerUsd && (
+            <button
+              type="button"
+              className="outline"
+              onClick={() => {
+                const { mmkPerUsd, referenceDate, ...origin } = meta;
+                set(m, origin);
+              }}
+            >
+              USD only
+            </button>
+          )}
+          <p>
+            Display only. Apply the rate to include it in both exports. No
+            forecast is implied.
+          </p>
+        </form>
       </details>
       <label>
         Import scenario JSON

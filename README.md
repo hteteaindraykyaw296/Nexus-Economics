@@ -39,7 +39,7 @@ The base case yields USD 150/month, 16.67 months payback, USD 4,323.42 five-year
 
 ## Evidence and limitations
 
-E1 denotes published empirical measurements (none used), E2 secondary context, E3 illustrative assumptions including all default inputs and hypothetical prices, E4 computed results, E5 proposals for validation. The linked UN goals establish alignment only. The three proposed videos remain unverified and excluded. No factory audit, validated dye-to-defect mapping, industrial trials, forecasts or investment advice. No university affiliation or sponsorship. USD only. Future work could add dated MMK display, measured batch balances, buyer tests, local tariffs, supplier quotations and pilot validation.
+E1 denotes published empirical measurements (none used), E2 secondary context, E3 illustrative assumptions including all default inputs and hypothetical prices, E4 computed results, E5 proposals for validation. The linked UN goals establish alignment only. The three proposed videos remain unverified and excluded. No factory audit, validated dye-to-defect mapping, industrial trials, forecasts or investment advice. No university affiliation or sponsorship. USD is the model currency. The advanced panel can display annual benefit and NPV in MMK with a manual rate and date retained in exports. Future work could add measured batch balances, buyer tests, local tariffs, supplier quotations and pilot validation.
 
 ## Scenario exchange 1.0
 

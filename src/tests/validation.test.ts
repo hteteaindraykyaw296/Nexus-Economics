@@ -48,3 +48,14 @@ it("reset restores base independently", () => {
   expect(current).toEqual(base);
   expect(current.volume).toBe(1000);
 });
+it("keeps manual currency metadata separate from the USD model", () => {
+  const meta = { ...initial, mmkPerUsd: 2000, referenceDate: "2026-12-14" };
+  const j = exchange(base, meta);
+  expect(parseScenario(JSON.stringify(j))).toEqual({ m: base, meta });
+  for (const change of [
+    { mmkPerUsd: 0 },
+    { referenceDate: "2026-02-30" },
+    { referenceDate: null },
+  ])
+    expect(() => parseScenario(JSON.stringify({ ...j, ...change }))).toThrow();
+});

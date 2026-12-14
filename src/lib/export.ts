@@ -1,13 +1,30 @@
 import { base, keys, type Model, fields } from "../data/scenarios";
 import { valid } from "./validation";
 import { calculate } from "./economics";
-export const initial = {
+export type Meta = {
+  scenarioId: string;
+  scenarioName: string;
+  sourceProject: string;
+  evidenceType: string;
+  mmkPerUsd?: number;
+  referenceDate?: string;
+};
+export const initial: Meta = {
   scenarioId: "illustrative-baseline",
   scenarioName: "Illustrative production scenario",
   sourceProject: "Nexus Economics",
   evidenceType: "model-assumption",
 };
-export type Meta = typeof initial;
+export function validRate(rate: number, date: string) {
+  return (
+    Number.isFinite(rate) &&
+    rate > 0 &&
+    rate <= 1e7 &&
+    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    Number.isFinite(Date.parse(date)) &&
+    new Date(date).toISOString().slice(0, 10) === date
+  );
+}
 export function exchange(m: Model, meta: Meta) {
   return {
     schemaVersion: "1.0",
@@ -49,7 +66,17 @@ export function parseScenario(raw: string) {
     newDefect: t.defectRatePercent,
   });
   if (!valid(m)) throw Error();
-  return { m, meta: { scenarioId, scenarioName, sourceProject, evidenceType } };
+  const meta: Meta = { scenarioId, scenarioName, sourceProject, evidenceType };
+  if (j.mmkPerUsd !== undefined || j.referenceDate !== undefined) {
+    if (
+      typeof j.referenceDate !== "string" ||
+      !validRate(j.mmkPerUsd, j.referenceDate)
+    )
+      throw Error();
+    meta.mmkPerUsd = j.mmkPerUsd;
+    meta.referenceDate = j.referenceDate;
+  }
+  return { m, meta };
 }
 export function download(m: Model, meta: Meta, type: "csv" | "json") {
   const r = calculate(m);
@@ -57,7 +84,7 @@ export function download(m: Model, meta: Meta, type: "csv" | "json") {
     ["Parameter", "Value", "Unit"],
     ...Object.entries(meta).map(([k, v]) => [
       k,
-      /^\s*[=+@-]/.test(v) ? "'" + v : v,
+      /^\s*[=+@-]/.test(String(v)) ? "'" + v : v,
       "",
     ]),
     ...keys.map((k) => [fields[k][0], m[k], fields[k][1]]),

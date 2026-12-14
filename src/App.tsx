@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { Routes, Route, Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { base, type Model } from "./data/scenarios";
@@ -6,13 +6,21 @@ import { initial, type Meta } from "./lib/export";
 import { Context } from "./components/common/UI";
 import { projectConfig as c } from "./data/projectConfig";
 import Home from "./pages/Home";
-import Overview, { Demo } from "./pages/Overview";
-import Process from "./pages/ProcessToProfit";
-import Lab from "./pages/FeasibilityLab";
-import Risk from "./pages/RiskAndOptimization";
-import Adoption from "./pages/IndustrialAdoption";
-import Evidence, { Brief } from "./pages/ResearchEvidence";
-import About from "./pages/About";
+const Overview = lazy(() => import("./pages/Overview"));
+const Demo = lazy(() =>
+  import("./pages/Overview").then((module) => ({ default: module.Demo })),
+);
+const Process = lazy(() => import("./pages/ProcessToProfit"));
+const Lab = lazy(() => import("./pages/FeasibilityLab"));
+const Risk = lazy(() => import("./pages/RiskAndOptimization"));
+const Adoption = lazy(() => import("./pages/IndustrialAdoption"));
+const Evidence = lazy(() => import("./pages/ResearchEvidence"));
+const Brief = lazy(() =>
+  import("./pages/ResearchEvidence").then((module) => ({
+    default: module.Brief,
+  })),
+);
+const About = lazy(() => import("./pages/About"));
 const pages = [
   ["/", "Home", Home],
   ["/overview", "60-Second Overview", Overview],
@@ -86,12 +94,14 @@ export default function App() {
         </div>
       </header>
       <main tabIndex={-1} className={pathname === "/" ? "" : "wrap inner"}>
-        <Routes>
-          {pages.map(([url, , Page]) => (
-            <Route key={url} path={url} element={<Page />} />
-          ))}
-          <Route path="*" element={<Link to="/">Return home</Link>} />
-        </Routes>
+        <Suspense fallback={<p role="status">Loading…</p>}>
+          <Routes>
+            {pages.map(([url, , Page]) => (
+              <Route key={url} path={url} element={<Page />} />
+            ))}
+            <Route path="*" element={<Link to="/">Return home</Link>} />
+          </Routes>
+        </Suspense>
       </main>
       <footer>
         <div className="wrap actions">
@@ -103,6 +113,11 @@ export default function App() {
           <Link to="/brief">Research brief</Link>
           <Link to="/evidence">Evidence register</Link>
           <a href={c.cottonNexusUrl}>Cotton Nexus ↗</a>
+          {import.meta.env.VITE_SOURCE_ZIP && (
+            <a href={import.meta.env.VITE_SOURCE_ZIP} download>
+              Download project ZIP
+            </a>
+          )}
         </div>
       </footer>
     </Context.Provider>

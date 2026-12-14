@@ -138,6 +138,41 @@ export default function Home() {
           </p>
         </section>
         <section>
+          <small>Prototype strengths</small>
+          <h2>What you can investigate</h2>
+          <div className="grid five">
+            {[
+              [
+                "Resource costs",
+                "Trace litres and kilowatt-hours to operating expenses.",
+              ],
+              [
+                "Feasibility",
+                "Change a process input and see unit cost and payback update.",
+              ],
+              [
+                "Competing goals",
+                "Balance water savings against returns under a quality limit.",
+              ],
+              ["Risk", "Rank the assumptions that change the result most."],
+              [
+                "Transparency",
+                "Check each default, equation and evidence class.",
+              ],
+            ].map(([name, detail], i) => (
+              <Link
+                key={name}
+                className="card"
+                to={["/process", "/lab", "/risk", "/risk", "/evidence"][i]}
+              >
+                <small>0{i + 1}</small>
+                <h3>{name}</h3>
+                <p>{detail}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+        <section>
           <small>Live model preview / Base</small>
           <h2>From Process to Profit.</h2>
           <Metrics m={base} />

@@ -47,7 +47,8 @@ export function Compare({ m }: { m: Model }) {
   );
 }
 export function Results({ m }: { m: Model }) {
-  const r = calculate(m);
+  const r = calculate(m),
+    { meta } = useLab();
   return (
     <div>
       <article aria-live="polite">
@@ -74,6 +75,13 @@ export function Results({ m }: { m: Model }) {
             </div>
           ))}
         </dl>
+        {meta.mmkPerUsd && (
+          <p>
+            At {fmt(meta.mmkPerUsd)} MMK/USD on {meta.referenceDate} (manual),
+            annual benefit is MMK {fmt(r.annual * meta.mmkPerUsd)} and NPV is
+            MMK {fmt(r.npv * meta.mmkPerUsd)}.
+          </p>
+        )}
         <details>
           <summary>Explain this result</summary>Monthly sales change by USD{" "}
           {fmt(r.b.revenue - r.a.revenue)} and costs by USD{" "}
