@@ -16,9 +16,9 @@ import {
 import { type Model } from "../../data/scenarios";
 import { breakEven, monthly, calculate, fmt } from "../../lib/economics";
 import type { ReactElement } from "react";
-export const teal = "#176964",
-  red = "#961f39",
-  grey = "#768495";
+export const teal = "var(--chart-secondary)",
+  red = "var(--chart-intervention)",
+  grey = "var(--chart-baseline)";
 export function Plot({
   title,
   summary,
@@ -87,7 +87,7 @@ export function Quality({ m }: { m: Model }) {
           labelFormatter={(x) => fmt(Number(x)) + "% defects"}
           formatter={(v) => money(Number(v))}
         />
-        <ReferenceLine y={0} stroke="#333" />
+        <ReferenceLine y={0} stroke="var(--ink)" />
         {feasible && (
           <ReferenceLine
             x={threshold}
@@ -152,7 +152,7 @@ export function Charts({ m }: { m: Model }) {
           <XAxis dataKey="year" type="number" domain={[0, m.years]} />
           <YAxis width={70} tickFormatter={tick} />
           <Tooltip formatter={(v) => money(Number(v))} />
-          <ReferenceLine y={0} stroke="#333" ifOverflow="extendDomain" />
+          <ReferenceLine y={0} stroke="var(--ink)" ifOverflow="extendDomain" />
           {payback && payback <= m.years * 12 ? (
             <ReferenceLine stroke={red} x={payback / 12} label="Payback" />
           ) : null}
@@ -194,7 +194,7 @@ export function Charts({ m }: { m: Model }) {
             />
             <Bar
               dataKey={i === 2 ? "OPEX" : "Intervention"}
-              fill={teal}
+              fill={red}
               isAnimationActive={false}
             />
           </BarChart>
@@ -281,13 +281,13 @@ export function DemandPlot({ m }: { m: Model }) {
           formatter={(v) => money(Number(v))}
         />
         <Legend />
-        <ReferenceLine y={0} ifOverflow="extendDomain" stroke="#292929" />
-        <ReferenceLine x={m.demand} stroke={red} strokeDasharray="5 3" />
+        <ReferenceLine y={0} ifOverflow="extendDomain" stroke="var(--ink)" />
+        <ReferenceLine x={m.demand} stroke={teal} strokeDasharray="5 3" />
         {["Conventional", "Efficient"].map((key, i) => (
           <Line
             key={key}
             dataKey={key}
-            stroke={i ? teal : grey}
+            stroke={i ? red : grey}
             strokeDasharray={i ? undefined : "6 3"}
             strokeWidth={3}
             dot={false}
@@ -296,7 +296,7 @@ export function DemandPlot({ m }: { m: Model }) {
         ))}
         {[a, b].map((x, i) =>
           x === null ? null : (
-            <ReferenceDot key={i} x={x} y={0} fill={i ? teal : grey} r={5} />
+            <ReferenceDot key={i} x={x} y={0} fill={i ? red : grey} r={5} />
           ),
         )}
       </LineChart>

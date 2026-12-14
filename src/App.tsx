@@ -2,7 +2,7 @@ import { useState, useEffect, lazy, Suspense } from "react";
 import { Routes, Route, Link, NavLink, useLocation } from "react-router-dom";
 import { Language, useText, researchLinks } from "./data/language";
 import { Research, Credits, Stories } from "./pages/Documentary";
-import { Menu, X, Globe2, ChevronDown } from "lucide-react";
+import { FlaskConical, Menu, X, Globe2, ChevronDown } from "lucide-react";
 import { base, type Model } from "./data/scenarios";
 import { initial, type Meta } from "./lib/export";
 import { Context } from "./components/common/UI";
@@ -49,11 +49,11 @@ const pages = [
 ] as const;
 function Brand() {
   return (
-    <Link className="brand" to="/">
+    <Link className="brand" lang="en" to="/">
       <img
-        width="47"
+        width="62"
         alt=""
-        src={import.meta.env.BASE_URL + "images/mark.svg"}
+        src={import.meta.env.BASE_URL + "images/emblem.webp"}
       />
       <span>Nexus Economics</span>
     </Link>
@@ -180,7 +180,6 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
               {[
                 ["/", "Home", "ပင်မ"],
                 ["/community", "For Weavers & Enterprises", "ရက်ကန်းလုပ်ငန်းရှင်များ"],
-                ["/lab", "Feasibility Lab", "တွက်ချက်ရန်"],
                 ["/market", "Market Insights", "ဈေးကွက်"],
               ].map(([url, en, mm]) => (
                 <NavLink to={url} key={url}>
@@ -207,6 +206,10 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
                 )}
               </div>
               <NavLink to="/about">{t("About", "အကြောင်း")}</NavLink>
+              <NavLink className="btn labLink" to="/lab">
+                <FlaskConical size={19} />
+                {t("Feasibility Lab", "တွက်ချက်ရန်")}
+              </NavLink>
             </nav>
             <div className="utilities">
               <label className="language">
@@ -296,12 +299,12 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
               <br />
               Independent exploratory research prototype.
               <br />
-              The Nexus Initiative · SDG 9 and SDG 12
+              The Nexus Initiative · Project 02 · SDG 9 and SDG 12
             </div>
             <Link to="/credits">Photo Credits</Link>
             <Link to="/brief">Research brief</Link>
             <Link to="/evidence">Evidence register</Link>
-            <a href={c.cottonNexusUrl}>Cotton Nexus ↗</a>
+            <a href={c.cottonNexusUrl}>Project 01 · Cotton Nexus ↗</a>
             {import.meta.env.VITE_SOURCE_ZIP && (
               <a href={import.meta.env.VITE_SOURCE_ZIP} download>
                 Download project ZIP

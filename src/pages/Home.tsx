@@ -136,8 +136,8 @@ export default function Home() {
           <div>
             <small>
               {t(
-                "Craftsmanship  /  Livelihoods  /  Engineering",
-                "လက်မှုပညာ / အသက်မွေးဝမ်းကျောင်း / အင်ဂျင်နီယာ",
+                "The Nexus Initiative  /  Project 02",
+                "The Nexus Initiative / စီမံကိန်း ၀၂",
               )}
             </small>
             <h1>
@@ -170,7 +170,6 @@ export default function Home() {
           <DocumentaryImage priority id="hand-weaving-in-myanmar" />
         </div>
       </div>
-      <div className="threadline" aria-hidden="true" />
       <div className="wrap">
         <section className="feature people">
           <DocumentaryImage id="weaving-inle-4" />
@@ -255,6 +254,7 @@ export default function Home() {
           </small>
           <div className="projects">
             <div>
+              <small>Project 01</small>
               <h2>Cotton Nexus</h2>
               <p>
                 {t(
@@ -267,6 +267,7 @@ export default function Home() {
               </a>
             </div>
             <div>
+              <small>Project 02</small>
               <h2>Nexus Economics</h2>
               <p>
                 {t(

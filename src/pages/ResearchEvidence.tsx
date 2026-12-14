@@ -184,7 +184,7 @@ export default function Evidence() {
           .map(([id, name, status, src, value, date, note, url]) => [
             id,
             name,
-            status,
+            <span className="classification">{status}</span>,
             url ? <a href={url}>{src}</a> : src,
             value,
             date,

@@ -1,16 +1,16 @@
 @font-face {
-  font-family: "Lora";
-  font-weight: 400 700;
+  font-family: "Cormorant Garamond";
+  font-weight: 500 700;
   font-display: swap;
-  src: url("@fontsource-variable/lora/files/lora-latin-wght-normal.woff2")
+  src: url("@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2")
     format("woff2");
 }
 @font-face {
-  font-family: "Lora";
-  font-weight: 400 700;
+  font-family: "Cormorant Garamond";
+  font-weight: 500 700;
   font-style: italic;
   font-display: swap;
-  src: url("@fontsource-variable/lora/files/lora-latin-wght-italic.woff2")
+  src: url("@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-italic.woff2")
     format("woff2");
 }
 @font-face {
@@ -28,31 +28,45 @@
     format("woff2");
 }
 @font-face {
-  font-family: Myanmar;
-  src: url("@fontsource/noto-sans-myanmar/files/noto-sans-myanmar-myanmar-400-normal.woff2")
-    format("woff2");
+  font-family: "Noto Sans Myanmar";
+  font-weight: 400;
   font-display: swap;
   unicode-range: U+1000-109F, U+A9E0-A9FF, U+AA60-AA7F;
+  src: url("@fontsource/noto-sans-myanmar/files/noto-sans-myanmar-myanmar-400-normal.woff2")
+    format("woff2");
 }
 :root {
-  --cotton: #f5efe3;
-  --paper: #fffdf8;
-  --terracotta: #974f37;
-  --forest: #465846;
-  --loom-gold: #c49b56;
-  --burgundy: #532f32;
-  --ink: #292d29;
-  --muted: #62685f;
-  --border: #d9cdba;
-  --success: #356345;
-  --warning: #9b5b21;
-  --danger: #9b3838;
-  --radius: 12px;
-  --wine: var(--burgundy);
-  --gold: var(--loom-gold);
-  --bg: var(--paper);
-  --line: var(--border);
-  --teal: var(--forest);
-  --serif: "Lora", Myanmar, Georgia, serif;
-  --mono: "IBM Plex Mono", Myanmar, monospace;
+  --serif:
+    "Cormorant Garamond", "Noto Sans Myanmar", Georgia, "Times New Roman", serif;
+  --sans: "Source Sans 3", "Noto Sans Myanmar", "Segoe UI", Arial, sans-serif;
+  --mono: "IBM Plex Mono", "Noto Sans Myanmar", ui-monospace, monospace;
+  --body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --title: clamp(2.125rem, 1.66rem + 2.1vw, 3.5rem);
+  --section: clamp(1.75rem, 1.4rem + 1.4vw, 2.625rem);
+  --subhead: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+}
+
+/* Cotton Nexus — resolved style, research and portfolio layers. */
+:root {
+  --ink: #242424;
+  --ivory: #faf8f3;
+  --surface: #fff;
+  --grey: #535c64;
+  --line: #dedbd3;
+  --crimson: #861b32;
+  --wine: #641426;
+  --hover: #761326;
+  --gold: #d9a441;
+  --teal: #246a68;
+  --focus: #116867;
+  --success: var(--teal);
+  --warning: var(--wine);
+  --danger: var(--crimson);
+  --chart-baseline: var(--grey);
+  --chart-intervention: var(--crimson);
+  --chart-secondary: var(--teal);
+  --radius: 3px;
+  --wrap: min(91%, 1320px);
+  --section-gap: clamp(32px, 4vw, 70px);
+  --panel-gap: 24px;
 }
