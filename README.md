@@ -17,10 +17,10 @@ npm install
 npm run dev
 npm run test
 npm run build
-npm run preview -- --base /nexus-economics/
+npm run preview -- --base /Nexus-Economics/
 ```
 
-Open the Vite development URL or the production preview at http://localhost:4173/nexus-economics/. React, TypeScript, Vite, hash routing, Recharts, Lucide React and Vitest power a static client. Inputs stay in memory until reload. Export JSON to save them.
+Open the Vite development URL or the production preview at http://localhost:4173/Nexus-Economics/. React, TypeScript, Vite, hash routing, Recharts, Lucide React and Vitest power a static client. Inputs stay in memory until reload. Export JSON to save them.
 
 ## Project map
 
@@ -91,7 +91,7 @@ The example is hypothetical. Use nonempty metadata strings up to 160 characters 
 
 ## Deployment
 
-Use a separate public repository named nexus-economics. Select Settings → Pages → Build and deployment → Source → GitHub Actions. Push main or dispatch Deploy Nexus Economics. It runs npm ci, Vitest and a type-checked build, uploads dist and deploys Pages. Check the workflow environment URL and refresh a hash route. Keep verified URLs in src/data/projectConfig.ts.
+The public repository is [Nexus-Economics](https://github.com/hteteaindraykyaw296/Nexus-Economics). Select Settings → Pages → Build and deployment → Source → GitHub Actions. Push main or dispatch Deploy Nexus Economics. It runs npm ci, Vitest and a type-checked build, uploads dist and deploys Pages. Check the workflow environment URL and refresh a hash route. Keep verified URLs in src/data/projectConfig.ts.
 
 ## Attribution
 

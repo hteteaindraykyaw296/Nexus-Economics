@@ -2,7 +2,7 @@ export const projectConfig = {
   projectName: "Nexus Economics",
   companionName: "Cotton Nexus",
   cottonNexusUrl: "https://hteteaindraykyaw296.github.io/Inle-Cotton-/",
-  repositoryUrl: "",
+  repositoryUrl: "https://github.com/hteteaindraykyaw296/Nexus-Economics",
   researcher: "Htet Eaindray Kyaw @ Erry",
 };
 export const question =
