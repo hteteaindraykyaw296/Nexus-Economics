@@ -1,10 +1,15 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import type { Model } from "../../data/scenarios";
+import { useCurrency } from "../../lib/currency";
+import type { Model, Market } from "../../data/scenarios";
 import type { Meta } from "../../lib/export";
 import { calculate, decision, fmt } from "../../lib/economics";
 export const Context = createContext<{
+  market: Market;
+  switchMarket: (v: Market) => void;
+  restore: (v: Market, m: Model, meta: Meta, overrides?: string[]) => void;
+  overrides: string[];
   m: Model;
   meta: Meta;
   set: (m: Model, meta?: Meta) => void;
@@ -58,13 +63,14 @@ export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   );
 }
 export function Metrics({ m }: { m: Model }) {
-  const r = calculate(m);
+  const r = calculate(m),
+    { money } = useCurrency();
   return (
     <div className="grid metrics">
       {[
         ["Water saved", fmt(r.water) + " m³/mo"],
-        ["Unit cost change", fmt(r.unitChange) + " USD/kg"],
-        ["Annual incremental benefit", fmt(r.annual) + " USD"],
+        ["Unit cost change", money(r.unitChange) + "/kg"],
+        ["Annual incremental benefit", money(r.annual)],
         [
           "Simple payback",
           r.payback
@@ -97,6 +103,14 @@ export function Decision({ m }: { m: Model }) {
       <small>Conditional decision</small>
       <h3>{title}</h3>
       {reason}
+      {calculate(m).b.surplus <= 0 && (
+        <p>
+          <b>
+            The intervention does not cover monthly operating costs. Relative
+            improvement alone cannot establish business viability.
+          </b>
+        </p>
+      )}
       <p>
         Before investing, meter consumption, test quality, confirm equipment
         quotes and tariffs, and check maintenance needs and local operating

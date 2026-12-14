@@ -5,6 +5,11 @@ import { base, type Model } from "./data/scenarios";
 import { initial, type Meta } from "./lib/export";
 import { Context } from "./components/common/UI";
 import { projectConfig as c } from "./data/projectConfig";
+import CurrencySelector from "./components/CurrencySelector";
+import ExchangeRateSettings from "./components/ExchangeRateSettings";
+import { CurrencyContext, verifyRate } from "./lib/currency";
+import { defaults, type Currency, type Rate } from "./data/exchangeRates";
+import { marketDefaults, keys, type Market } from "./data/scenarios";
 import Home from "./pages/Home";
 const Overview = lazy(() => import("./pages/Overview"));
 const Demo = lazy(() =>
@@ -21,12 +26,14 @@ const Brief = lazy(() =>
   })),
 );
 const About = lazy(() => import("./pages/About"));
+const MarketIntelligence = lazy(() => import("./pages/MarketIntelligence"));
 const pages = [
   ["/", "Home", Home],
   ["/overview", "60-Second Overview", Overview],
   ["/process", "Process to Profit", Process],
   ["/lab", "Feasibility Lab", Lab],
   ["/risk", "Risk & Optimization", Risk],
+  ["/market", "Market Intelligence", MarketIntelligence],
   ["/adoption", "Industrial Adoption", Adoption],
   ["/evidence", "Research & Evidence", Evidence],
   ["/about", "About", About],
@@ -51,8 +58,34 @@ function Brand() {
 }
 export default function App() {
   const [open, toggle] = useState(false),
-    [m, update] = useState(base),
-    [meta, identify] = useState(initial);
+    [market, switchMarket] = useState<Market>("Myanmar");
+  const [records, save] = useState(() => ({
+    Myanmar: { m: base, meta: initial, overrides: [] as string[] },
+    Thailand: {
+      m: marketDefaults.Thailand,
+      meta: initial,
+      overrides: [] as string[],
+    },
+  }));
+  const { m, meta, overrides } = records[market];
+  const [currency, select] = useState<Currency>("MMK"),
+    [rates, store] = useState(defaults);
+  function apply(r: Rate) {
+    store((prev) => ({ ...prev, [r.currency]: verifyRate(r) }));
+    select(r.currency);
+  }
+  function restore(v: Market, model: Model, id: Meta, imported?: string[]) {
+    switchMarket(v);
+    save((prev) => ({
+      ...prev,
+      [v]: {
+        m: model,
+        meta: id,
+        overrides:
+          imported ?? keys.filter((k) => marketDefaults[v][k] !== model[k]),
+      },
+    }));
+  }
   const { pathname } = useLocation();
   useEffect(() => {
     toggle(false);
@@ -63,63 +96,98 @@ export default function App() {
     document.querySelector("main")?.focus({ preventScroll: true });
   }, [pathname]);
   function set(v: Model, id?: Meta) {
-    update(v);
-    if (id) identify(id);
+    if (id && id.scenarioId !== "demo") {
+      // Presets change the process while retaining this market’s starting economics.
+      const defaults = marketDefaults[market];
+      v = {
+        ...v,
+        price: defaults.price,
+        labour: defaults.labour,
+        other: defaults.other,
+        fixed: defaults.fixed,
+      };
+    }
+    save((prev) => ({
+      ...prev,
+      [market]: {
+        m: v,
+        meta: id ?? meta,
+        overrides: id
+          ? []
+          : [...new Set([...overrides, ...keys.filter((k) => v[k] !== m[k])])],
+      },
+    }));
   }
   return (
-    <Context.Provider value={{ m, set, meta }}>
-      <header
-        onKeyDown={(e) => {
-          if (e.key === "Escape") toggle(false);
-        }}
+    <CurrencyContext.Provider value={{ fx: rates[currency], select, apply }}>
+      <Context.Provider
+        value={{ m, set, meta, market, switchMarket, restore, overrides }}
       >
-        <div className="wrap top">
-          <Brand />
-          <button
-            className="menu"
-            aria-expanded={open}
-            aria-label="Navigation"
-            aria-controls="nav"
-            onClick={() => toggle(!open)}
-          >
-            {open ? <X /> : <Menu />}
-          </button>
-          <nav id="nav" className={open ? "open" : ""}>
-            {pages.slice(0, 8).map(([url, title]) => (
-              <NavLink key={url} onClick={() => toggle(false)} to={url}>
-                {title}
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-      </header>
-      <main tabIndex={-1} className={pathname === "/" ? "" : "wrap inner"}>
-        <Suspense fallback={<p role="status">Loading…</p>}>
-          <Routes>
-            {pages.map(([url, , Page]) => (
-              <Route key={url} path={url} element={<Page />} />
-            ))}
-            <Route path="*" element={<Link to="/">Return home</Link>} />
-          </Routes>
-        </Suspense>
-      </main>
-      <footer>
-        <div className="wrap actions">
-          <Brand />
-          <div>
-            Engineering Sustainability. Evaluating Viability.
-            <br /> Enabling Industrial Transformation.
+        <header
+          onKeyDown={(e) => {
+            if (e.key === "Escape") toggle(false);
+          }}
+        >
+          <div className="wrap top">
+            <Brand />
+            <CurrencySelector />
+            <button
+              className="menu"
+              aria-expanded={open}
+              aria-label="Navigation"
+              aria-controls="nav"
+              onClick={() => toggle(!open)}
+            >
+              {open ? <X /> : <Menu />}
+            </button>
+            <nav id="nav" className={open ? "open" : ""}>
+              {pages.slice(0, 9).map(([url, title]) => (
+                <NavLink key={url} onClick={() => toggle(false)} to={url}>
+                  {title}
+                </NavLink>
+              ))}
+            </nav>
           </div>
-          <Link to="/brief">Research brief</Link>
-          <Link to="/evidence">Evidence register</Link>
-          <a href={c.cottonNexusUrl}>Cotton Nexus ↗</a>
-          {import.meta.env.VITE_SOURCE_ZIP && (
-            <a href={import.meta.env.VITE_SOURCE_ZIP} download>
-              Download project ZIP
-            </a>
-          )}
-        </div>
-      </footer>
-    </Context.Provider>
+        </header>
+        <ExchangeRateSettings key={currency} />
+        <main tabIndex={-1} className={pathname === "/" ? "" : "wrap inner"}>
+          <Suspense fallback={<p role="status">Loading…</p>}>
+            <Routes>
+              {pages.map(([url, , Page]) => (
+                <Route
+                  key={url}
+                  path={url}
+                  element={
+                    url === "/lab" ? (
+                      <Page key={market + currency + rates[currency].rate} />
+                    ) : (
+                      <Page />
+                    )
+                  }
+                />
+              ))}
+              <Route path="*" element={<Link to="/">Return home</Link>} />
+            </Routes>
+          </Suspense>
+        </main>
+        <footer>
+          <div className="wrap actions">
+            <Brand />
+            <div>
+              Engineering Sustainability. Evaluating Viability.
+              <br /> Enabling Industrial Transformation.
+            </div>
+            <Link to="/brief">Research brief</Link>
+            <Link to="/evidence">Evidence register</Link>
+            <a href={c.cottonNexusUrl}>Cotton Nexus ↗</a>
+            {import.meta.env.VITE_SOURCE_ZIP && (
+              <a href={import.meta.env.VITE_SOURCE_ZIP} download>
+                Download project ZIP
+              </a>
+            )}
+          </div>
+        </footer>
+      </Context.Provider>
+    </CurrencyContext.Provider>
   );
 }

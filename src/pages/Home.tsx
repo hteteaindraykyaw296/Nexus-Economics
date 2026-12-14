@@ -1,3 +1,4 @@
+import { useCurrency } from "../lib/currency";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -16,9 +17,13 @@ import {
 import Mill from "../components/layout/Mill";
 import { projectConfig as c, question } from "../data/projectConfig";
 import { Metrics, notice, Go } from "../components/common/UI";
-import { base } from "../data/scenarios";
+import { useLab } from "../components/common/UI";
+import { marketDefaults } from "../data/scenarios";
 import { calculate, fmt } from "../lib/economics";
 export default function Home() {
+  const { money } = useCurrency();
+  const { market } = useLab(),
+    base = marketDefaults[market];
   const { a, b } = calculate(base);
   return (
     <>
@@ -37,9 +42,9 @@ export default function Home() {
               <em>Good Economics?</em>
             </h1>
             <p>
-              Explore how resource-efficient textile production can become
-              economically viable through engineering economics, operational
-              analysis, and evidence-based decision-making.
+              A Myanmar-centered techno-economic research prototype exploring
+              sustainable textile production, industrial competitiveness, and
+              regional market viability.
             </p>
             <div className="actions">
               <Link className="btn" to="/demo">
@@ -62,36 +67,31 @@ export default function Home() {
         <div className="wrap">
           <small className="center">
             <i />
-            The two-project ecosystem
+            From Process to Market
             <i />
           </small>
-          <div className="flow">
+          <div className="journey">
             <a href={c.cottonNexusUrl}>
-              <strong>
-                <Sprout />
-              </strong>
-              <div>
-                <h3>Cotton Nexus</h3>The science of sustainable textile
-                production.
-              </div>
-              <ArrowUpRight size={18} />
+              <Sprout />
+              <b>Cotton Nexus</b>Scientific feasibility
             </a>
-            <span>+</span>
-            <Link to="/process">
-              <strong>
-                <ChartNoAxesCombined />
-              </strong>
-              <div>
-                <h3>Nexus Economics</h3>The economics of industrial
-                sustainability.
-              </div>
+            <Link to="/lab">
+              <ChartNoAxesCombined />
+              <b>Nexus Economics</b>Economic feasibility
             </Link>
-            <ArrowRight />
-            <div>
+            <Link to="/market">
+              <ChartSpline />
+              <b>Market Intelligence</b>Demand and competitiveness
+            </Link>
+            <Link to="/adoption">
               <Factory />
-              <h3>Sustainable Industrial Transformation</h3>
-            </div>
+              <b>Industrial Adoption</b>Implementation feasibility
+            </Link>
           </div>
+          <Link className="snapshot" to="/market">
+            14 Dec 2026 · Textile Focus reports 71% global capacity utilization
+            in the November ITMF survey. Explore regional evidence →
+          </Link>
         </div>
       </div>
       <div className="wrap">
@@ -140,30 +140,37 @@ export default function Home() {
         <section>
           <small>Prototype strengths</small>
           <h2>What you can investigate</h2>
-          <div className="grid five">
+          <div className="grid regions">
             {[
               [
-                "Resource costs",
-                "Trace litres and kilowatt-hours to operating expenses.",
+                "Engineering economics",
+                "Translate litres and kilowatt-hours into production expenses.",
               ],
               [
-                "Feasibility",
-                "Change a process input and see unit cost and payback update.",
+                "Local currencies",
+                "Compare dated MMK and THB rates or apply a manual rate.",
               ],
               [
-                "Competing goals",
-                "Balance water savings against returns under a quality limit.",
+                "Demand planning",
+                "Compare full output and production matched to orders.",
               ],
-              ["Risk", "Rank the assumptions that change the result most."],
               [
-                "Transparency",
-                "Check each default, equation and evidence class.",
+                "Quality and cost",
+                "Check whether lost sales outweigh resource savings.",
+              ],
+              [
+                "Investment screening",
+                "Compare capital recovery and downside risk.",
+              ],
+              [
+                "Regional context",
+                "Trace Myanmar, Thailand and global indicators to their sources.",
               ],
             ].map(([name, detail], i) => (
               <Link
                 key={name}
                 className="card"
-                to={["/process", "/lab", "/risk", "/risk", "/evidence"][i]}
+                to={["/process", "/lab", "/lab", "/lab", "/risk", "/market"][i]}
               >
                 <small>0{i + 1}</small>
                 <h3>{name}</h3>
@@ -173,18 +180,18 @@ export default function Home() {
           </div>
         </section>
         <section>
-          <small>Live model preview / Base</small>
+          <small>Live model preview / {market} defaults</small>
           <h2>From Process to Profit.</h2>
           <Metrics m={base} />
           <p>{notice}</p>
           <div className="grid">
             <article>
-              <h3>Resource savings</h3>Monthly costs fall by USD{" "}
-              {fmt(a.opex - b.opex)} after maintenance.
+              <h3>Resource savings</h3>Monthly costs fall by{" "}
+              {money(a.opex - b.opex)} after maintenance.
             </article>
             <article>
               <h3>Quality losses</h3>Higher rejection reduces monthly sales by
-              USD {fmt(a.revenue - b.revenue)}.
+              {money(a.revenue - b.revenue)}.
             </article>
           </div>
           <h2>

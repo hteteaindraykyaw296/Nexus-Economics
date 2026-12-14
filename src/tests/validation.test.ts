@@ -33,7 +33,7 @@ it("preserves scenario metadata and complete state", () => {
   const meta = { ...initial, sourceProject: "Cotton Nexus" };
   expect(
     parseScenario(JSON.stringify(exchange(presets.Optimistic, meta))),
-  ).toEqual({ m: presets.Optimistic, meta });
+  ).toMatchObject({ m: presets.Optimistic, meta });
 });
 it("loads standalone technical values", () => {
   const { model, ...j } = exchange(presets.Optimistic, initial);
@@ -51,7 +51,7 @@ it("reset restores base independently", () => {
 it("keeps manual currency metadata separate from the USD model", () => {
   const meta = { ...initial, mmkPerUsd: 2000, referenceDate: "2026-12-14" };
   const j = exchange(base, meta);
-  expect(parseScenario(JSON.stringify(j))).toEqual({ m: base, meta });
+  expect(parseScenario(JSON.stringify(j))).toMatchObject({ m: base, meta });
   for (const change of [
     { mmkPerUsd: 0 },
     { referenceDate: "2026-02-30" },

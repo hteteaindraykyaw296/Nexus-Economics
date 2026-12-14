@@ -24,12 +24,21 @@ export const base = {
   years: 5,
   overrun: 0,
   downtime: 0,
+  capacity: 1000,
+  demand: 1000,
+  strategy: 0,
+  premium: 0,
+  fixed: 0,
+  holding: 0,
+  backup: 0,
+  importedEquipment: 0,
+  importedChemicals: 0,
 };
 export type Model = typeof base;
 export type Field = keyof Model;
 export const keys = Object.keys(base) as Field[];
 export const fields: Record<Field, [string, string, string, number?]> = {
-  volume: ["Monthly production", "kg", "Gross output before rejection"],
+  volume: ["Planned gross production", "kg", "Gross output before rejection"],
   price: ["Selling price", "USD/kg", "Per accepted kg"],
   waterPrice: ["Water price", "USD/m³", "Cost of incoming water"],
   heatPrice: ["Thermal price", "USD/kWh", "Delivered heat"],
@@ -62,11 +71,70 @@ export const fields: Record<Field, [string, string, string, number?]> = {
   newElectric: ["Intervention electricity", "kWh/kg", "Separate from heat"],
   powerPrice: ["Electricity price", "USD/kWh", "Power tariff"],
   labour: ["Labour", "USD/kg", "Additional variable wages outside other costs"],
-  other: ["Other costs", "USD/kg", "Remaining variable production expenses"],
+  other: [
+    "Other variable costs",
+    "USD/kg",
+    "Remaining variable production expenses",
+  ],
   discount: ["Discount rate", "%", "Annual opportunity cost", 1000],
   years: ["Investment horizon", "years", "Whole years of operation", 50],
   overrun: ["Capital overrun", "%", "Added to initial investment", 1000],
-  downtime: ["Lost production", "%", "Recurring intervention downtime", 100],
+  capacity: [
+    "Maximum monthly capacity",
+    "kg",
+    "Gross capacity before intervention downtime",
+  ],
+  demand: [
+    "Expected monthly demand",
+    "kg",
+    "Illustrative customer orders for either process",
+  ],
+  strategy: [
+    "Production strategy",
+    "mode",
+    "0 planned, 1 full capacity, 2 demand-responsive",
+    2,
+  ],
+  premium: [
+    "Hypothetical premium",
+    "%",
+    "Assumed willingness to pay for the intervention",
+    1000,
+  ],
+  fixed: [
+    "Fixed costs",
+    "USD/mo",
+    "Shared monthly overhead, even at zero output",
+  ],
+  holding: [
+    "Inventory holding",
+    "USD/kg",
+    "Monthly cost per unsold acceptable kg",
+  ],
+  importedEquipment: [
+    "Imported equipment share",
+    "%",
+    "Capital invoiced in foreign currency",
+    100,
+  ],
+  importedChemicals: [
+    "Imported chemical share",
+    "%",
+    "Chemical purchases invoiced in foreign currency",
+    100,
+  ],
+  backup: ["Backup power", "USD/kg", "Additional cost per gross kg"],
+  downtime: [
+    "Production downtime",
+    "%",
+    "Recurring intervention downtime",
+    100,
+  ],
+};
+export type Market = "Myanmar" | "Thailand";
+export const marketDefaults: Record<Market, Model> = {
+  Myanmar: base,
+  Thailand: { ...base, labour: 0.5, other: 2.2, fixed: 100, price: 6.5 },
 };
 export const presets: Record<string, Model> = {
   Base: base,
@@ -83,6 +151,8 @@ export const presets: Record<string, Model> = {
   Optimistic: {
     ...base,
     volume: 1200,
+    capacity: 1200,
+    demand: 1200,
     newWater: 55,
     newHeat: 3,
     newChemical: 0.16,

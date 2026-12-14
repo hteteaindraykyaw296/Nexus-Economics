@@ -1,5 +1,9 @@
+import { useCurrency } from "../lib/currency";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { limitation } from "../data/markets";
+import { inputRegister } from "../lib/export";
+import { RateNote } from "../components/ExchangeRateSettings";
 import { evidence, sources } from "../data/evidence";
 import { projectConfig as c, question, subtitle } from "../data/projectConfig";
 import {
@@ -14,10 +18,12 @@ import { calculate, fmt } from "../lib/economics";
 import { process } from "./ProcessToProfit";
 import { Compare } from "./FeasibilityLab";
 const method =
-  "Multiply gross mass by input intensity and price. Divide litres by 1,000 for m³. Sales equal accepted kg times price. Subtract operating costs from sales to find pre-tax, pre-financing surplus. Rejects earn zero and their costs enter only once.";
+  "Multiply gross mass by input intensity and price. Divide litres by 1,000 for m³. Sales are capped by demand. Revenue equals sold kg times the effective price. Current costs include unsold output without inventory accounting adjustments. Subtract operating costs from sales to find pre-tax, pre-financing surplus. Rejects earn zero and their costs enter only once.";
 const limits =
   "Assumed inputs and secondary context cannot establish factory profitability. Verify technical relationships, prices and operating conditions before implementation.";
 export default function Evidence() {
+  const tools = useCurrency(),
+    { m, market, overrides } = useLab();
   const [q, search] = useState("");
   return (
     <>
@@ -37,6 +43,36 @@ export default function Evidence() {
         </article>
       </div>
       <p>{limits}</p>
+      <p>{limitation}</p>
+      <Link to="/market">Regional evidence and exchange-rate sources →</Link>
+      <details>
+        <summary>Current {market} assumptions · E3</summary>
+        <p>
+          All local operating inputs are hypothetical. <RateNote />
+        </p>
+        <Table
+          head={[
+            "Input",
+            "Value",
+            "Unit",
+            "Source",
+            "Reference date",
+            "Applies to",
+            "Uncertainty",
+            "Manual",
+          ]}
+          rows={inputRegister(m, tools.fx, market, overrides).map((v) => [
+            v.name,
+            v.currency === "—" ? fmt(v.value) : tools.number(m[v.key]),
+            v.unit,
+            v.source,
+            v.referenceDate,
+            v.applicability,
+            v.uncertainty,
+            v.manual ? "Yes" : "No",
+          ])}
+        />
+      </details>
       <Go to="/brief">Print research brief</Go>
       <h2>Research methodology</h2>
       <p>{method}</p>
@@ -46,7 +82,13 @@ export default function Evidence() {
           Saleable mass = gross kg × (1 − rejected fraction). Unit cost =
           monthly OPEX / saleable mass. Intervention downtime reduces gross
           output by its fraction. OPEX includes resources, variable wages and
-          other costs, plus fixed maintenance.
+          other costs, fixed overhead, maintenance and holding expense. For
+          responsive production, gross output equals demand divided by
+          acceptance fraction, capped at available capacity. Zero yield stops
+          responsive production. Full production uses all available capacity.
+          Planned production caps the plan at capacity before downtime. The two
+          lines face the same demand. Only the intervention can earn the
+          hypothetical premium.
         </p>
         <p>
           Annual benefit B = 12 × change in surplus. Capital K includes
@@ -57,7 +99,8 @@ export default function Evidence() {
           working capital changes.
         </p>
         <p>
-          For equal gross volumes Q and positive price P and volume, break-even
+          With unrestricted demand, fixed output, no holding charge or premium
+          and equal gross volumes Q and positive price P and volume, break-even
           rejection = 1 − (baseline surplus + intervention OPEX)/(Q × P). The
           quality ceiling is a separate judgment. This is preliminary screening
           only.
@@ -90,9 +133,9 @@ export default function Evidence() {
       </details>
       <h2>Evidence register</h2>
       <p>
-        Default inputs and outputs only. No E1 published empirical measurements
-        are used. E2 provides context, E3 records assumptions, E4 marks
-        calculations and E5 covers proposals.
+        Original Myanmar default inputs and outputs only. No E1 published
+        empirical measurements are used. E2 provides context, E3 records
+        assumptions, E4 marks calculations and E5 covers proposals.
       </p>
       <label>
         Search evidence
@@ -112,7 +155,7 @@ export default function Evidence() {
           "Reference",
           "Applicability and limits",
         ]}
-        rows={evidence
+        rows={evidence(tools)
           .filter((row) =>
             row.join(" ").toLowerCase().includes(q.toLowerCase()),
           )
@@ -130,7 +173,8 @@ export default function Evidence() {
   );
 }
 export function Brief() {
-  const { m, meta } = useLab(),
+  const { money } = useCurrency();
+  const { m, meta, market } = useLab(),
     r = calculate(m);
   return (
     <div className="brief">
@@ -160,9 +204,10 @@ export function Brief() {
           <hr />
           Resource costs + maintenance → operating expenses
           <br />
-          Saleable kg × price → revenue → surplus → investment screening
+          Sold kg × effective price → revenue → surplus → investment screening
         </article>
         <p>{method}</p>
+        <p>{limitation}</p>
         <p>
           Annual benefit equals 12 times the monthly surplus change. Discount
           year-end benefits as cash flows and subtract upfront capital. Check
@@ -175,23 +220,25 @@ export function Brief() {
         </small>
         <h2>{meta.scenarioName}</h2>
         <p>
-          {notice} {m.price} USD/kg · Defects {m.defect}% → {m.newDefect}% ·
-          Limit {m.limit}%
+          {market} ·{" "}
+          {["Planned", "Full capacity", "Demand-responsive"][m.strategy]} ·{" "}
+          <RateNote /> · Demand {fmt(m.demand)} kg · {money(m.price)}/kg ·
+          Defects {m.defect}% → {m.newDefect}% · Limit {m.limit}%
         </p>
         <Compare m={m} />
         <p>
-          Net investment USD {fmt(r.capital)} · Annual benefit USD{" "}
-          {fmt(r.annual)} · ROI {fmt(r.roi)}% · Payback{" "}
+          Net investment {money(r.capital)} · Annual benefit {money(r.annual)} ·
+          ROI {fmt(r.roi)}% · Payback{" "}
           {r.payback
             ? fmt(r.payback) + " months"
             : r.capital
               ? "unavailable"
               : "no outlay"}{" "}
-          · {m.years}-year NPV at {m.discount}% USD {fmt(r.npv)}
+          · {m.years}-year NPV at {m.discount}% {money(r.npv)}
         </p>
         <p>
-          Cost reduction of USD {fmt(r.a.opex - r.b.opex)} combines with a sales
-          change of USD {fmt(r.b.revenue - r.a.revenue)} each month. More
+          Cost reduction of {money(r.a.opex - r.b.opex)} combines with a sales
+          change of {money(r.b.revenue - r.a.revenue)} each month. More
           rejection can erase savings.
         </p>
         <Decision m={m} />

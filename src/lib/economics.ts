@@ -1,10 +1,21 @@
 import { type Model } from "../data/scenarios";
 import { valid } from "./validation";
 export const ratio = (x: number, y: number) => (y > 0 ? x / y : null);
-function monthly(m: Model, change: boolean) {
-  const q = m.volume * (change ? 1 - m.downtime / 100 : 1),
-    saleable = q * (1 - (change ? m.newDefect : m.defect) / 100),
-    revenue = saleable * m.price;
+export function monthly(m: Model, change: boolean) {
+  const availability = change ? 1 - m.downtime / 100 : 1;
+  const available = m.capacity * availability,
+    yieldRate = 1 - (change ? m.newDefect : m.defect) / 100;
+  const q =
+    m.strategy === 2
+      ? Math.min(available, yieldRate > 0 ? m.demand / yieldRate : 0)
+      : m.strategy === 1
+        ? available
+        : Math.min(m.volume, m.capacity) * availability;
+  const saleable = q * yieldRate,
+    sales = Math.min(m.demand, saleable),
+    inventory = Math.max(0, saleable - sales);
+  const price = m.price * (change ? 1 + m.premium / 100 : 1),
+    revenue = sales * price;
   const water = (q * (change ? m.newWater : m.water)) / 1000,
     heat = q * (change ? m.newHeat : m.heat),
     chemical = q * (change ? m.newChemical : m.chemical),
@@ -14,11 +25,26 @@ function monthly(m: Model, change: boolean) {
     Thermal: heat * m.heatPrice,
     Electricity: electric * m.powerPrice,
     Chemicals: chemical * m.chemicalPrice,
-    Other: q * (m.other + m.labour),
+    Other: q * (m.other + m.labour + m.backup),
+    Fixed: m.fixed,
+    Holding: inventory * m.holding,
     Maintenance: change ? m.maintenance : 0,
   };
   const opex = Object.values(costs).reduce((a, b) => a + b, 0);
   return {
+    sales,
+    inventory,
+    price,
+    variable: ratio(
+      costs.Water +
+        costs.Thermal +
+        costs.Electricity +
+        costs.Chemicals +
+        costs.Other,
+      q,
+    ),
+    utilization: ratio(q * 100, m.capacity),
+    fulfillment: ratio(sales * 100, m.demand),
     q,
     saleable,
     revenue,
@@ -31,6 +57,15 @@ function monthly(m: Model, change: boolean) {
     surplus: revenue - opex,
     unit: ratio(opex, saleable),
   };
+}
+// Surplus is linear up to the sales ceiling, then flat. Evaluate the actual
+// cost model at both endpoints, including holding and yield-dependent output.
+export function breakEven(m: Model, change: boolean) {
+  const full = monthly({ ...m, demand: m.capacity }, change);
+  if (full.saleable <= 0 || full.price <= 0 || full.surplus < 0) return null;
+  const zero = monthly({ ...m, demand: 0 }, change).surplus;
+  if (full.surplus === zero) return 0;
+  return Math.max(0, (-zero / (full.surplus - zero)) * full.saleable);
 }
 export function calculate(m: Model) {
   if (!valid(m)) throw Error("Insufficient information.");
@@ -50,7 +85,12 @@ export function calculate(m: Model) {
       -capital,
     );
   const threshold =
-    a.q === b.q && a.q * m.price > 0
+    m.strategy !== 2 &&
+    !m.holding &&
+    !m.premium &&
+    m.demand >= a.q &&
+    a.q === b.q &&
+    a.q * m.price > 0
       ? 100 * (1 - (a.surplus + b.opex) / (a.q * m.price))
       : null;
   const water = a.water - b.water,

@@ -1,6 +1,12 @@
-import { fields, type Field, keys, base, presets } from "../../data/scenarios";
+import {
+  fields,
+  type Field,
+  marketDefaults,
+  presets,
+} from "../../data/scenarios";
 import { validField } from "../../lib/validation";
-import { initial, parseScenario, validRate } from "../../lib/export";
+import { useCurrency } from "../../lib/currency";
+import { initial, parseScenario } from "../../lib/export";
 import { useLab } from "../common/UI";
 import { useState } from "react";
 export function Controls({
@@ -10,7 +16,8 @@ export function Controls({
   errors: Field[];
   report: (e: Field[]) => void;
 }) {
-  const { m, set, meta } = useLab(),
+  const { currency, convert, usd, apply } = useCurrency();
+  const { m, set, meta, market, restore } = useLab(),
     [message, say] = useState("");
   const [draft, edit] = useState<Partial<Record<Field, string>>>({});
   function clear() {
@@ -20,19 +27,24 @@ export function Controls({
   }
   function field(k: Field) {
     const [name, unit, hint, max = 1e7] = fields[k];
+    const money = unit.includes("USD");
     return (
       <div key={k}>
         <label title={hint}>
-          {name} · {unit}
+          {name} · {unit.replace("USD", currency)}
           <input
             type="number"
             min={k === "years" ? 1 : 0}
-            max={max}
+            max={money ? convert(max) : max}
             step={k === "years" ? 1 : "any"}
             aria-invalid={errors.includes(k)}
-            value={draft[k] ?? m[k]}
+            value={
+              draft[k] ?? (money ? Number(convert(m[k]).toPrecision(13)) : m[k])
+            }
             onChange={(e) => {
-              const v = e.target.valueAsNumber,
+              const v = money
+                  ? usd(e.target.valueAsNumber)
+                  : e.target.valueAsNumber,
                 ok = validField(k, v);
               edit({ ...draft, [k]: e.target.value });
               report([...errors.filter((x) => x !== k), ...(ok ? [] : [k])]);
@@ -45,7 +57,9 @@ export function Controls({
         </label>
         {errors.includes(k) && (
           <div role="alert">
-            {k === "years" ? "Whole years 1–50" : "Enter 0 to " + max}
+            {k === "years"
+              ? "Whole years 1–50"
+              : "Enter 0 to " + (money ? convert(max) : max)}
           </div>
         )}
       </div>
@@ -54,7 +68,8 @@ export function Controls({
   return (
     <article className="controls">
       <small>E3 / Model assumptions</small>
-      <h3>Production inputs</h3>
+      <h3>{market} inputs</h3>
+      <p>Hypothetical enterprise prices. Edit with local quotes.</p>
       <label>
         Load illustrative scenario
         <select
@@ -84,70 +99,93 @@ export function Controls({
         className="outline"
         onClick={() => {
           clear();
-          set(base, initial);
+          set(marketDefaults[market], initial);
         }}
       >
         Reset to defaults
       </button>
-      {keys.slice(0, 16).map(field)}
-      <details>
-        <summary>Advanced controls</summary>
-        {keys.slice(16).map(field)}
-        <p>
-          All amounts in USD. Downtime reduces intervention output each month.
-        </p>
-        <form
-          key={String(meta.mmkPerUsd) + meta.referenceDate}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const form = new FormData(e.currentTarget);
-            const rate = Number(form.get("rate")),
-              date = String(form.get("date"));
-            if (validRate(rate, date))
-              set(m, { ...meta, mmkPerUsd: rate, referenceDate: date });
+      <label>
+        Production strategy
+        <select
+          value={m.strategy}
+          onChange={(e) => {
+            report(errors.filter((k) => k !== "volume"));
+            edit({ ...draft, volume: undefined });
+            set({ ...m, strategy: +e.target.value });
           }}
         >
-          <label title="Positive display rate, up to ten million">
-            Manual MMK per USD
-            <input
-              name="rate"
-              required
-              type="number"
-              min="0.000001"
-              max="10000000"
-              step="any"
-              defaultValue={meta.mmkPerUsd}
-            />
-          </label>
-          <label title="Date for the manually supplied rate">
-            Rate reference date
-            <input
-              type="date"
-              name="date"
-              min="0001-01-01"
-              max="9999-12-31"
-              required
-              defaultValue={meta.referenceDate}
-            />
-          </label>
-          <button>Show MMK equivalents</button>
-          {meta.mmkPerUsd && (
+          <option value={0}>Planned output</option>
+          <option value={1}>Full-capacity production</option>
+          <option value={2}>Demand-responsive production</option>
+        </select>
+      </label>
+      {field("capacity")}
+      {m.strategy === 0 && field("volume")}
+      {field("demand")}
+      <p>Illustrative share of maximum capacity</p>
+      <div className="demands">
+        {["Weak", "Base", "Strong"].map((s, i) => {
+          const pct = [60, 85, 100][i];
+          return (
             <button
-              type="button"
+              key={s}
               className="outline"
               onClick={() => {
-                const { mmkPerUsd, referenceDate, ...origin } = meta;
-                set(m, origin);
+                edit({ ...draft, demand: undefined });
+                report(errors.filter((x) => x !== "demand"));
+                set({ ...m, demand: (m.capacity * pct) / 100 });
               }}
             >
-              USD only
+              {s} {pct}%
             </button>
-          )}
-          <p>
-            Display only. Apply the rate to include it in both exports. No
-            forecast is implied.
-          </p>
-        </form>
+          );
+        })}
+      </div>
+      {field("price")}
+      {field("premium")}
+      <p>Premium is hypothetical willingness to pay for the intervention.</p>
+      {field("fixed")}
+      {field("other")}
+      {field("holding")}
+      {(
+        [
+          "waterPrice",
+          "heatPrice",
+          "chemicalPrice",
+          "water",
+          "newWater",
+          "heat",
+          "newHeat",
+          "chemical",
+          "newChemical",
+          "defect",
+          "newDefect",
+          "limit",
+          "capital",
+          "maintenance",
+        ] as const
+      ).map(field)}
+      <details>
+        <summary>Advanced controls</summary>
+        {(
+          [
+            "electric",
+            "newElectric",
+            "powerPrice",
+            "labour",
+            "discount",
+            "years",
+            "overrun",
+            "downtime",
+          ] as const
+        ).map(field)}
+        {field("backup")}
+        {field("importedEquipment")}
+        {field("importedChemicals")}
+        <p>
+          Downtime reduces intervention availability. Variable costs include
+          resources, labour, backup power and other expenses.
+        </p>
       </details>
       <label>
         Import scenario JSON
@@ -161,7 +199,15 @@ export function Controls({
             try {
               const r = parseScenario(await f.text());
               clear();
-              set(r.m, r.meta);
+              const { scenarioId, scenarioName, sourceProject, evidenceType } =
+                r.meta;
+              restore(
+                r.market ?? market,
+                r.m,
+                { scenarioId, scenarioName, sourceProject, evidenceType },
+                r.overrides,
+              );
+              if (r.fx) apply(r.fx);
               say("Loaded technical inputs as the intervention.");
             } catch {
               say("Invalid scenario. Check version 1.0, metadata and ranges.");

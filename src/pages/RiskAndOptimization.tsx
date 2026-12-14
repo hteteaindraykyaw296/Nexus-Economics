@@ -1,3 +1,4 @@
+import { useCurrency } from "../lib/currency";
 import { useState } from "react";
 import {
   BarChart,
@@ -17,14 +18,13 @@ import { fields, presets } from "../data/scenarios";
 import { initial } from "../lib/export";
 import { fmt, calculate } from "../lib/economics";
 import { screen } from "../lib/optimization";
-import { sensitivity } from "../lib/sensitivity";
+import { exposedCosts, sensitivity } from "../lib/sensitivity";
 export default function Risk() {
+  const { money, number, tick, currency } = useCurrency();
   const { m, set, meta } = useLab();
   const [target, toggle] = useState<"annual" | "npv">("npv");
-  const data = sensitivity(m, target).map((d) => ({
-    ...d,
-    label: fields[d.key][0],
-  }));
+  const data = sensitivity(m, target);
+  const stressed = calculate(exposedCosts(m, 0.2));
   const points = screen(m);
   return (
     <>
@@ -49,11 +49,43 @@ export default function Risk() {
         ))}
         <Go to="/lab">Return to lab</Go>
       </div>
+      <article>
+        <small>E3 / Foreign cost exposure</small>
+        <h2>What if foreign currency costs 20% more?</h2>
+        <p>
+          Set the foreign-invoiced shares. This stress test raises only those
+          portions, keeping the valuation rate and local costs fixed. A separate
+          supplier price test affects imported equipment alone. The two shocks
+          are never stacked.
+        </p>
+        <div className="grid">
+          {(["importedEquipment", "importedChemicals"] as const).map((k) => (
+            <label key={k}>
+              {fields[k][0]} · {m[k]}%
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={m[k]}
+                onChange={(e) => set({ ...m, [k]: e.target.valueAsNumber })}
+              />
+            </label>
+          ))}
+        </div>
+        <p aria-live="polite">
+          Stressed capital {money(stressed.capital)} · Intervention chemicals{" "}
+          {money(stressed.b.costs.Chemicals)}/mo · NPV {money(stressed.npv)} ·
+          Change {money(stressed.npv - calculate(m).npv)}
+        </p>
+      </article>
       <h2>One variable at a time</h2>
       <p>
-        Move each input ±20%, except rejection (±2 percentage points). Keep all
-        others fixed. Changes stop at input limits. Ranked by largest absolute
-        effect.
+        Move each input ±20%, except rejection and downtime (±2 percentage
+        points). Keep all others fixed. Changes stop at input limits. Ranked by
+        largest absolute effect. Shared costs may affect both lines equally,
+        leaving the incremental result unchanged. Zero inputs stay zero under
+        percentage shocks.
       </p>
       <label>
         Outcome
@@ -66,22 +98,23 @@ export default function Risk() {
         </select>
       </label>
       <Plot
+        height={550}
         title={
-          "Sensitivity tornado · change from USD " + fmt(calculate(m)[target])
+          "Sensitivity tornado · change from " + money(calculate(m)[target])
         }
         summary={
           "Largest tested swing · " +
           data[0].label +
-          " (USD " +
-          fmt(data[0].impact) +
+          " (" +
+          money(data[0].impact) +
           ")"
         }
       >
         <BarChart data={data} layout="vertical" barGap={0}>
-          <XAxis type="number" />
-          <YAxis type="category" width={116} dataKey="label" />
+          <XAxis tickFormatter={tick} type="number" />
+          <YAxis type="category" width={126} interval={0} dataKey="label" />
           <ReferenceLine x={0} />
-          <Tooltip formatter={(v) => fmt(Number(v))} />
+          <Tooltip formatter={(v) => money(Number(v))} />
           <Legend />
           <Bar
             isAnimationActive={false}
@@ -98,8 +131,12 @@ export default function Risk() {
         </BarChart>
       </Plot>
       <Table
-        head={["Driver", "Lower input Δ USD", "Higher input Δ USD"]}
-        rows={data.map((d) => [d.label, fmt(d.low), fmt(d.high)])}
+        head={[
+          "Driver",
+          "Lower input Δ " + currency,
+          "Higher input Δ " + currency,
+        ]}
+        rows={data.map((d) => [d.label, number(d.low), number(d.high)])}
       />
       <h2>Finite-scenario multi-objective screening</h2>
       <p>
@@ -118,9 +155,9 @@ export default function Risk() {
           onChange={(e) => set({ ...m, limit: +e.target.value })}
         />
       </label>
-      {m.water > 0 && m.volume > 0 ? (
+      {calculate(m).a.water > 0 ? (
         <Plot
-          title="Water saved (%) vs NPV (USD)"
+          title={"Water saved (%) vs NPV (" + currency + ")"}
           summary={
             points
               .filter((p) => p.status === "Non-dominated")
@@ -141,6 +178,7 @@ export default function Risk() {
             />
             <YAxis
               width={78}
+              tickFormatter={tick}
               type="number"
               dataKey="npv"
               domain={["auto", "auto"]}
@@ -156,11 +194,11 @@ export default function Risk() {
                     Heat saved {fmt(p.energy)} kWh/mo
                     <br />
                     Defects {p.model.newDefect}%<br />
-                    Capital USD {fmt(p.capital)}
+                    Capital {money(p.capital)}
                     <br />
-                    Annual USD {fmt(p.annual)}
+                    Annual {money(p.annual)}
                     <br />
-                    NPV USD {fmt(p.npv)}
+                    NPV {money(p.npv)}
                   </article>
                 ) : null;
               }}
@@ -189,11 +227,11 @@ export default function Risk() {
           "Heat kWh/kg",
           "Dose kg/kg",
           "Defects %",
-          "Capital USD",
-          "Extra USD/mo",
+          "Capital " + currency,
+          "Extra " + currency + "/mo",
           "Water saved %",
-          "Annual USD",
-          "NPV USD",
+          "Annual " + currency,
+          "NPV " + currency,
           "Status",
         ]}
         rows={points.map((p) => [
@@ -202,11 +240,11 @@ export default function Risk() {
           p.model.newHeat,
           p.model.newChemical,
           p.model.newDefect,
-          fmt(p.capital),
-          p.model.maintenance,
+          number(p.capital),
+          number(p.model.maintenance),
           fmt(p.waterPct),
-          fmt(p.annual),
-          fmt(p.npv),
+          number(p.annual),
+          number(p.npv),
           p.status,
         ])}
       />

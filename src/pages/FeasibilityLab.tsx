@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { type Field, type Model } from "../data/scenarios";
 import { calculate, fmt } from "../lib/economics";
+import { useCurrency } from "../lib/currency";
 import { download } from "../lib/export";
-import { Charts } from "../components/charts/Charts";
+import { Charts, DemandPlot } from "../components/charts/Charts";
 import { Controls } from "../components/calculator/Controls";
 import {
   useLab,
@@ -14,10 +15,17 @@ import {
 } from "../components/common/UI";
 export function Compare({ m }: { m: Model }) {
   const { a, b, waterPct, heatPct } = calculate(m);
+  const { currency, number } = useCurrency();
   const rows = (
     [
       ["Gross kg", "q"],
-      ["Saleable kg", "saleable"],
+      ["Acceptable kg", "saleable"],
+      ["Sold kg", "sales"],
+      ["Unsold kg", "inventory"],
+      ["Utilization %", "utilization"],
+      ["Fulfillment %", "fulfillment"],
+      ["Price USD/kg", "price"],
+      ["Variable USD/kg", "variable"],
       ["Water m³", "water"],
       ["Heat kWh", "heat"],
       ["Electricity kWh", "electric"],
@@ -32,12 +40,15 @@ export function Compare({ m }: { m: Model }) {
     <>
       <Table
         head={["Monthly", "Baseline", "New", "Change"]}
-        rows={rows.map(([name, x, y]) => [
-          name,
-          fmt(x),
-          fmt(y),
-          fmt(x !== null && y !== null ? y - x : null),
-        ])}
+        rows={rows.map(([name, x, y]) => {
+          const format = name.includes("USD") ? number : fmt;
+          return [
+            name.replace("USD", currency),
+            format(x),
+            format(y),
+            format(x !== null && y !== null ? y - x : null),
+          ];
+        })}
       />
       <p>
         Water savings {fmt(waterPct)}% · Heat savings {fmt(heatPct)}%. N/A
@@ -48,7 +59,7 @@ export function Compare({ m }: { m: Model }) {
 }
 export function Results({ m }: { m: Model }) {
   const r = calculate(m),
-    { meta } = useLab();
+    { money } = useCurrency();
   return (
     <div>
       <article aria-live="polite">
@@ -56,8 +67,8 @@ export function Results({ m }: { m: Model }) {
         <h3>Investment case</h3>
         <dl>
           {[
-            ["Annual benefit", fmt(r.annual) + " USD"],
-            [m.years + "-year NPV", fmt(r.npv) + " USD"],
+            ["Annual benefit", money(r.annual)],
+            [m.years + "-year NPV", money(r.npv)],
             ["Simple annual ROI", r.roi === null ? "N/A" : fmt(r.roi) + "%"],
             [
               "Payback",
@@ -67,7 +78,7 @@ export function Results({ m }: { m: Model }) {
                   ? "No recovery"
                   : "No outlay",
             ],
-            ["Effective capital", fmt(r.capital) + " USD"],
+            ["Effective capital", money(r.capital)],
           ].map(([name, value]) => (
             <div key={name}>
               <dt>{name}</dt>
@@ -75,17 +86,10 @@ export function Results({ m }: { m: Model }) {
             </div>
           ))}
         </dl>
-        {meta.mmkPerUsd && (
-          <p>
-            At {fmt(meta.mmkPerUsd)} MMK/USD on {meta.referenceDate} (manual),
-            annual benefit is MMK {fmt(r.annual * meta.mmkPerUsd)} and NPV is
-            MMK {fmt(r.npv * meta.mmkPerUsd)}.
-          </p>
-        )}
         <details>
-          <summary>Explain this result</summary>Monthly sales change by USD{" "}
-          {fmt(r.b.revenue - r.a.revenue)} and costs by USD{" "}
-          {fmt(r.b.opex - r.a.opex)}. The difference of USD {fmt(r.gain)}{" "}
+          <summary>Explain this result</summary>Monthly sales change by{" "}
+          {money(r.b.revenue - r.a.revenue)} and costs by{" "}
+          {money(r.b.opex - r.a.opex)}. The difference of {money(r.gain)}{" "}
           repeats for 12 months. NPV discounts each year’s benefit at{" "}
           {m.discount}% and subtracts capital.
         </details>
@@ -95,13 +99,15 @@ export function Results({ m }: { m: Model }) {
   );
 }
 export default function Lab() {
-  const { m, meta } = useLab(),
+  const { fx } = useCurrency();
+  const { m, meta, market, overrides } = useLab(),
     [errors, report] = useState<Field[]>([]);
   return (
     <>
       <Title name="Feasibility Lab">
-        {notice} Change an assumption to compare monthly operations and
-        investment outcomes.
+        {notice} Demand and Profitability Explorer · Both processes face the
+        same orders. Current production and holding expenses are charged against
+        current sales. Surplus excludes inventory accounting adjustments.
       </Title>
       <div className="lab">
         <Controls errors={errors} report={report} />
@@ -124,10 +130,18 @@ export default function Lab() {
                 </p>
               </article>
               <div className="actions">
-                <button onClick={() => download(m, meta, "csv")}>
+                <button
+                  onClick={() =>
+                    download(m, meta, "csv", fx, market, overrides)
+                  }
+                >
                   Download CSV
                 </button>
-                <button onClick={() => download(m, meta, "json")}>
+                <button
+                  onClick={() =>
+                    download(m, meta, "json", fx, market, overrides)
+                  }
+                >
                   Export JSON
                 </button>
                 <Link to="/brief">Print management decision brief</Link>
@@ -140,6 +154,7 @@ export default function Lab() {
       </div>
       {!errors.length && (
         <>
+          <DemandPlot m={m} />
           <h2>Quality and investment trade-offs</h2>
           <Charts m={m} />
           <p>

@@ -1,3 +1,4 @@
+import { useCurrency } from "../lib/currency";
 import { useState, useEffect } from "react";
 import {
   Factory,
@@ -8,8 +9,9 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { base, options } from "../data/scenarios";
-import { calculate, fmt } from "../lib/economics";
+import CurrencySelector from "../components/CurrencySelector";
+import { marketDefaults, options } from "../data/scenarios";
+import { decision, calculate, fmt } from "../lib/economics";
 import { initial } from "../lib/export";
 import {
   Title,
@@ -20,7 +22,7 @@ import {
   notice,
 } from "../components/common/UI";
 import { Compare } from "./FeasibilityLab";
-import { Quality } from "../components/charts/Charts";
+
 const stages = [
   "The industrial problem",
   "Cotton Nexus engineering",
@@ -120,14 +122,17 @@ export default function Overview() {
   );
 }
 export function Demo() {
+  const { money } = useCurrency();
   const [i, step] = useState(0),
     [choice, choose] = useState("Base"),
     [stress, test] = useState(false);
-  const { set } = useLab();
-  const selected = choice === "Base" ? base : { ...base, ...options[choice] };
-  const m = stress
-    ? { ...selected, newDefect: selected.newDefect + 2 }
-    : selected;
+  const { set, market } = useLab();
+  const base = marketDefaults[market];
+  const selected = { ...base, ...options[choice], strategy: 2 };
+  const m =
+    stress && i >= 4
+      ? { ...selected, demand: selected.capacity * 0.25 }
+      : selected;
   const r = calculate(m);
   return (
     <>
@@ -139,9 +144,9 @@ export function Demo() {
           [
             "Conventional baseline",
             "Choose an intervention",
-            "Resource changes",
+            "Resource and quality trade-offs",
             "Quality and earnings",
-            "Stress the process",
+            "Test weaker demand",
             "Demonstration complete",
           ][i]
         }
@@ -149,10 +154,10 @@ export function Demo() {
       {
         [
           <article>
-            Of {base.volume} kg produced per month, {fmt(r.a.saleable)} kg can
-            be sold. Revenue of USD {fmt(r.a.revenue)} less costs of USD{" "}
-            {fmt(r.a.opex)} leaves USD {fmt(r.a.surplus)} before tax and
-            financing.
+            At {fmt(r.a.q)} kg gross output, {fmt(r.a.sales)} kg sell. Revenue
+            of {money(r.a.revenue)} less costs of {money(r.a.opex)} leaves{" "}
+            {money(r.a.surplus)}. This demonstration matches production to
+            orders within capacity.
           </article>,
           <article>
             <label>
@@ -172,27 +177,46 @@ export function Demo() {
             Base combines lower water, heat and chemical use.
           </article>,
           <article>
+            <p>
+              Water savings {fmt(r.water)} m³ · Heat savings {fmt(r.energy)} kWh
+              · Rejection {m.defect}% → {m.newDefect}%.
+            </p>
             <Compare m={m} />
           </article>,
           <>
             <p>
-              At {m.newDefect}% rejection the monthly surplus changes by USD{" "}
-              {fmt(r.gain)}. More rejection reduces revenue.
+              At {m.newDefect}% rejection the monthly surplus changes by{" "}
+              {money(r.gain)}. Rejection can limit sales or require extra
+              production.
             </p>
-            <Quality m={m} />
+            <CurrencySelector />
+            <Metrics m={m} />
+            <p>
+              NPV {money(r.npv)} · {decision(m)[0]}
+            </p>
           </>,
           <>
             <button onClick={() => test(!stress)}>
               {stress
-                ? "Restore rejection rate"
-                : "Raise rejection by 2 percentage points"}
+                ? "Restore original demand"
+                : "Reduce demand to 25% of capacity"}
             </button>
             <p>
-              Rejection {m.newDefect}% · NPV USD {fmt(r.npv)}
+              Demand {fmt(m.demand)} kg · Sold {fmt(r.b.sales)} kg · NPV{" "}
+              {money(r.npv)}
             </p>
             <Metrics m={m} />
           </>,
-          <Decision m={m} />,
+          <>
+            <p>
+              Initial decision · {decision(selected)[0]} NPV{" "}
+              {money(calculate(selected).npv)}
+            </p>
+            <p>
+              Selected demand {fmt(m.demand)} kg · NPV {money(r.npv)}
+            </p>
+            <Decision m={m} />
+          </>,
         ][i]
       }
       <div className="actions">
