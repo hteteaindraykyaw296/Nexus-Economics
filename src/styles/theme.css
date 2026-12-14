@@ -1,0 +1,40 @@
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-weight: 500 700;
+  font-style: italic;
+  font-display: swap;
+  src: url("@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-italic.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Source Sans 3";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2")
+    format("woff2");
+}
+:root {
+  --wine: #861b32;
+  --gold: #d9a441;
+  --bg: #faf8f3;
+  --line: #dedbd2;
+  --teal: #176964;
+  --ink: #262523;
+  --muted: #535c64;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --mono: "IBM Plex Mono", monospace;
+}
