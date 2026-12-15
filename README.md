@@ -31,7 +31,15 @@ Open the Vite development URL or the production preview at http://localhost:4173
 
 ## Workshop guide and accessibility
 
-Use #/community for workshop questions, #/lab for the five-step calculator and #/lab?mode=advanced for complete analysis and exports. Both modes use the same in-memory model. Advanced charts load on demand. Settings are available on the analysis pages. The language selector switches the core visitor experience between English and draft Unicode Burmese. The Burmese copy has not been reviewed by a fluent speaker. Advanced research, photo credits and some source information remain in English. Translation strings for the simple inputs live in src/data/simpleFields.ts. No analytics or business data submission is included.
+Use #/community for workshop questions, #/lab for the five-step calculator and #/lab?mode=advanced for complete analysis and exports. Both modes use the same in-memory model. Advanced charts load on demand. Settings are available on the analysis pages. The language selector switches between English and draft Unicode Burmese. The browser remembers language and display currency independently. Burmese copy still needs fluent review. Original titles, names, source links and technical identifiers stay intact. English labels serve as keys in `src/i18n/my.json`. Paired templates live in `src/i18n/messages.ts`, and the simple input descriptions live in `src/data/simpleFields.ts`. No analytics or business data submission is included.
+
+### Your Math
+
+At `#/math`, choose MMK, THB or USD. Display changes leave the USD model untouched. The converter divides by the source quote per USD and multiplies by the target quote per USD. Only **Apply These Rates** adopts experimental quotes for this session.
+
+The cost experiment uses operating currency per supplier currency. With the supplier price fixed, the new cost is the original cost multiplied by `1 + exposedFraction × (newRate / originalRate − 1)`. The Lab converts that result back to USD using the unchanged valuation basis. Equipment replaces investment before overruns. Chemicals replace the shared price per kg with separate consumption for each process. Spare parts are included in total extra monthly maintenance. Restore the saved model before trying another shock. Restoration also discards subsequent Lab edits for that market.
+
+Run `npm run test` and `npm run build`. For the optional browser checks, run `python tests/browser.py` with Python Playwright, Chromium at `/usr/bin/chromium` and Vite running on port 3000. For production preview set `NEXUS_URL=http://localhost:4173/Nexus-Economics/`.
 
 ## Documentary credits
 

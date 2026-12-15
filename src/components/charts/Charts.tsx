@@ -1,3 +1,4 @@
+import { useLabels } from "../../i18n/translate";
 import { useCurrency } from "../../lib/currency";
 import {
   BarChart,
@@ -30,18 +31,20 @@ export function Plot({
   children: ReactElement;
   height?: number;
 }) {
+  const tr = useLabels();
   return (
     <article className="plot">
-      <h3>{title}</h3>
+      <h3>{tr(title)}</h3>
       <ResponsiveContainer width="100%" height={height} minWidth={0}>
         {children}
       </ResponsiveContainer>
-      <p>{summary}</p>
+      <p>{tr(summary)}</p>
     </article>
   );
 }
 
 export function Quality({ m }: { m: Model }) {
+  const tr = useLabels();
   const { money, tick, currency } = useCurrency();
   const { threshold, annual } = calculate(m);
   const feasible = threshold !== null && threshold >= 0 && threshold <= 100;
@@ -59,17 +62,19 @@ export function Quality({ m }: { m: Model }) {
     .map((d) => ({ d, Annual: calculate({ ...m, newDefect: d }).annual }));
   return (
     <Plot
-      title={"Defects (%) vs annual benefit (" + currency + ")"}
+      title={tr("Defects (%) vs annual benefit (") + currency + ")"}
       summary={
-        `Selected ● ${fmt(m.newDefect)}% yields ${money(annual)}. ` +
+        `${tr("Selected ●")} ${fmt(m.newDefect)}${tr("% yields")} ${money(annual)}. ` +
         (threshold === null
-          ? "Analytic defect threshold requires equal fixed volumes, unrestricted demand, positive sales potential and no holding cost or premium."
-          : `Break-even at ${fmt(threshold)}%. ` +
+          ? tr(
+              "Analytic defect threshold requires equal fixed volumes, unrestricted demand, positive sales potential and no holding cost or premium.",
+            )
+          : `${tr("Break-even at")} ${fmt(threshold)}%. ` +
             (threshold < 0
-              ? "Even perfect yield loses money."
+              ? tr("Even perfect yield loses money.")
               : threshold > 100
-                ? "Benefit stays positive across all physical rates."
-                : "Higher rejection erodes the benefit."))
+                ? tr("Benefit stays positive across all physical rates.")
+                : tr("Higher rejection erodes the benefit.")))
       }
     >
       <LineChart data={data} margin={{ right: 18, top: 14 }}>
@@ -84,7 +89,7 @@ export function Quality({ m }: { m: Model }) {
           ]}
         />
         <Tooltip
-          labelFormatter={(x) => fmt(Number(x)) + "% defects"}
+          labelFormatter={(x) => fmt(Number(x)) + tr("% defects")}
           formatter={(v) => money(Number(v))}
         />
         <ReferenceLine y={0} stroke="var(--ink)" />
@@ -94,13 +99,14 @@ export function Quality({ m }: { m: Model }) {
             stroke={red}
             strokeDasharray="4 3"
             label={{
-              value: "Break-even",
+              value: tr("Break-even"),
               position:
                 threshold > max / 2 ? "insideTopRight" : "insideTopLeft",
             }}
           />
         )}
         <Line
+          name={tr("Annual")}
           dataKey="Annual"
           dot={false}
           stroke={teal}
@@ -113,23 +119,24 @@ export function Quality({ m }: { m: Model }) {
   );
 }
 export function Charts({ m }: { m: Model }) {
+  const tr = useLabels();
   const { money, number, tick, currency } = useCurrency();
   const { a, b, flows, bridge, gain, payback } = calculate(m);
   const resource = ["water", "heat", "chemical", "electric"] as const;
   const data = resource
     .filter((k) => a[k] > 0)
     .map((k) => ({
-      name: k,
+      name: tr(k),
       Baseline: 100,
       Intervention: (b[k] / a[k]) * 100,
     }));
   const costs = Object.entries(a.costs).map(([name, Baseline]) => ({
-    name,
+    name: tr(name),
     Baseline,
     Intervention: b.costs[name as keyof typeof b.costs],
   }));
   const sales = [a, b].map(({ revenue, opex }, i) => ({
-    name: i ? "Intervention" : "Baseline",
+    name: tr(i ? "Intervention" : "Baseline"),
     Revenue: revenue,
     OPEX: opex,
   }));
@@ -137,14 +144,14 @@ export function Charts({ m }: { m: Model }) {
     <div className="grid plots">
       <Quality m={m} />
       <Plot
-        title={"Cumulative cash flow · " + currency}
+        title={tr("Cumulative cash flow · ") + currency}
         summary={
-          "Undiscounted, by year. " +
+          tr("Undiscounted, by year. ") +
           (payback
-            ? "Simple payback in " + fmt(payback) + " months."
+            ? tr("Simple payback in ") + fmt(payback) + tr(" months.")
             : m.capital
-              ? "No finite payback."
-              : "No upfront investment.")
+              ? tr("No finite payback.")
+              : tr("No upfront investment."))
         }
       >
         <LineChart data={flows} margin={{ right: 18 }}>
@@ -154,9 +161,18 @@ export function Charts({ m }: { m: Model }) {
           <Tooltip formatter={(v) => money(Number(v))} />
           <ReferenceLine y={0} stroke="var(--ink)" ifOverflow="extendDomain" />
           {payback && payback <= m.years * 12 ? (
-            <ReferenceLine stroke={red} x={payback / 12} label="Payback" />
+            <ReferenceLine
+              stroke={red}
+              x={payback / 12}
+              label={tr("Payback")}
+            />
           ) : null}
-          <Line dataKey="cash" stroke={teal} isAnimationActive={false} />
+          <Line
+            name={tr("cash")}
+            dataKey="cash"
+            stroke={teal}
+            isAnimationActive={false}
+          />
         </LineChart>
       </Plot>
       {[data, costs, sales].map((rows, i) => (
@@ -164,16 +180,18 @@ export function Charts({ m }: { m: Model }) {
           key={i}
           title={
             [
-              "Resource use · % of baseline",
-              "Operating costs · " + currency + "/month",
-              "Sales and costs · " + currency + "/month",
+              tr("Resource use · % of baseline"),
+              tr("Operating costs · ") + currency + "/" + tr("month"),
+              tr("Sales and costs · ") + currency + "/" + tr("month"),
             ][i]
           }
           summary={
             [
-              "Monthly quantities indexed to 100. Zero baselines omitted. See table for absolute units.",
-              "Includes fixed maintenance and variable production costs.",
-              "Monthly surplus changes by " + money(gain) + ".",
+              tr(
+                "Monthly quantities indexed to 100. Zero baselines omitted. See table for absolute units.",
+              ),
+              tr("Includes fixed maintenance and variable production costs."),
+              tr("Monthly surplus changes by ") + money(gain) + ".",
             ][i]
           }
         >
@@ -188,11 +206,13 @@ export function Charts({ m }: { m: Model }) {
             />
             <Legend />
             <Bar
+              name={tr(i === 2 ? "Revenue" : "Baseline")}
               dataKey={i === 2 ? "Revenue" : "Baseline"}
               fill={grey}
               isAnimationActive={false}
             />
             <Bar
+              name={tr(i === 2 ? "OPEX" : "Intervention")}
               dataKey={i === 2 ? "OPEX" : "Intervention"}
               fill={red}
               isAnimationActive={false}
@@ -201,14 +221,22 @@ export function Charts({ m }: { m: Model }) {
         </Plot>
       ))}
       <Plot
-        title={"Surplus waterfall · " + currency + "/month"}
-        summary={bridge.map((v) => v.name + " " + number(v.value)).join(" · ")}
+        title={tr("Surplus waterfall · ") + currency + "/" + tr("month")}
+        summary={bridge
+          .map((v) => tr(v.name) + " " + number(v.value))
+          .join(" · ")}
       >
-        <BarChart data={bridge} layout="vertical">
+        <BarChart
+          data={bridge.map((v) => ({ ...v, name: tr(v.name) }))}
+          layout="vertical"
+        >
           <XAxis type="number" tickFormatter={tick} />
           <YAxis width={90} type="category" dataKey="name" />
           <Tooltip
-            formatter={(_, __, item) => [money(item.payload.value), "Change"]}
+            formatter={(_, __, item) => [
+              money(item.payload.value),
+              tr("Change"),
+            ]}
           />
           <ReferenceLine x={0} />
           <Bar
@@ -230,6 +258,7 @@ export function Charts({ m }: { m: Model }) {
   );
 }
 export function DemandPlot({ m }: { m: Model }) {
+  const tr = useLabels();
   const { money, currency, tick } = useCurrency();
   const a = breakEven(m, false),
     b = breakEven(m, true);
@@ -255,16 +284,18 @@ export function DemandPlot({ m }: { m: Model }) {
       Efficient: monthly({ ...m, demand: d }, true).surplus,
     }));
   const label = (x: number | null) =>
-    x === null ? "no feasible break-even within capacity" : fmt(x) + " kg";
+    x === null ? tr("no feasible break-even within capacity") : fmt(x) + " kg";
   return (
     <Plot
-      title={"Demand (kg) vs monthly surplus · " + currency}
+      title={tr("Demand (kg) vs monthly surplus · ") + currency}
       summary={
-        "Break-even demand · Conventional " +
+        tr("Break-even demand · Conventional ") +
         label(a) +
-        " · Efficient " +
+        tr(" · Efficient ") +
         label(b) +
-        ". Vertical line marks selected demand. Zero with no overhead can mean break-even at idle."
+        tr(
+          ". Vertical line marks selected demand. Zero with no overhead can mean break-even at idle.",
+        )
       }
     >
       <LineChart data={data} margin={{ right: 20, top: 8 }}>
@@ -286,6 +317,7 @@ export function DemandPlot({ m }: { m: Model }) {
         {["Conventional", "Efficient"].map((key, i) => (
           <Line
             key={key}
+            name={tr(key)}
             dataKey={key}
             stroke={i ? red : grey}
             strokeDasharray={i ? undefined : "6 3"}

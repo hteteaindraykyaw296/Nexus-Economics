@@ -8,7 +8,7 @@ export default function CurrencySelector() {
     <span className="currency-wrap">
       <select
         className="currency"
-        aria-label={t("Display currency", "ငွေကြေးယူနစ်")}
+        aria-label={t("Display currency")}
         title={t(currencies[currency], currencyMY[currency])}
         value={currency}
         onChange={(e) => select(e.target.value as Currency)}

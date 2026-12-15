@@ -1,3 +1,4 @@
+import { useLabels } from "../i18n/translate";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { type Field, type Model } from "../data/scenarios";
@@ -14,6 +15,7 @@ import {
   notice,
 } from "../components/common/UI";
 export function Compare({ m }: { m: Model }) {
+  const tr = useLabels();
   const { a, b, waterPct, heatPct } = calculate(m);
   const { currency, number } = useCurrency();
   const rows = (
@@ -51,24 +53,26 @@ export function Compare({ m }: { m: Model }) {
         })}
       />
       <p>
-        Water savings {fmt(waterPct)}% · Heat savings {fmt(heatPct)}%. N/A
-        indicates a zero denominator.
+        {tr("Water savings")} {fmt(waterPct)}
+        {tr("% · Heat savings")} {fmt(heatPct)}
+        {tr("%. N/A indicates a zero denominator.")}
       </p>
     </>
   );
 }
 export function Results({ m }: { m: Model }) {
+  const tr = useLabels();
   const r = calculate(m),
     { money } = useCurrency();
   return (
     <div>
       <article aria-live="polite">
-        <small>E4 / Calculated outputs</small>
-        <h3>Investment case</h3>
+        <small>{tr("E4 / Calculated outputs")}</small>
+        <h3>{tr("Investment case")}</h3>
         <dl>
           {[
             ["Annual benefit", money(r.annual)],
-            [m.years + "-year NPV", money(r.npv)],
+            [m.years + tr("-year NPV"), money(r.npv)],
             ["Simple annual ROI", r.roi === null ? "N/A" : fmt(r.roi) + "%"],
             [
               "Payback",
@@ -81,17 +85,19 @@ export function Results({ m }: { m: Model }) {
             ["Effective capital", money(r.capital)],
           ].map(([name, value]) => (
             <div key={name}>
-              <dt>{name}</dt>
-              <dd>{value}</dd>
+              <dt>{tr(name)}</dt>
+              <dd>{tr(value)}</dd>
             </div>
           ))}
         </dl>
         <details>
-          <summary>Explain this result</summary>Monthly sales change by{" "}
-          {money(r.b.revenue - r.a.revenue)} and costs by{" "}
-          {money(r.b.opex - r.a.opex)}. The difference of {money(r.gain)}{" "}
-          repeats for 12 months. NPV discounts each year’s benefit at{" "}
-          {m.discount}% and subtracts capital.
+          <summary>{tr("Explain this result")}</summary>
+          {tr("Monthly sales change by")} {money(r.b.revenue - r.a.revenue)}{" "}
+          {tr("and costs by")} {money(r.b.opex - r.a.opex)}
+          {tr(". The difference of")} {money(r.gain)}{" "}
+          {tr("repeats for 12 months. NPV discounts each year’s benefit at")}{" "}
+          {m.discount}
+          {tr("% and subtracts capital.")}
         </details>
       </article>
       <Decision m={m} />
@@ -99,34 +105,37 @@ export function Results({ m }: { m: Model }) {
   );
 }
 export default function Lab() {
+  const tr = useLabels();
   const { fx } = useCurrency();
   const { m, meta, market, overrides } = useLab(),
     [errors, report] = useState<Field[]>([]);
   return (
     <>
-      <Title name="Feasibility Lab">
-        {notice} Demand and Profitability Explorer · Both processes face the
-        same orders. Current production and holding expenses are charged against
-        current sales. Surplus excludes inventory accounting adjustments.
+      <Title name={tr("Feasibility Lab")}>
+        {tr(notice)}{" "}
+        {tr(
+          "Demand and Profitability Explorer · Both processes face the same orders. Current production and holding expenses are charged against current sales. Surplus excludes inventory accounting adjustments.",
+        )}
       </Title>
       <div className="lab">
         <Controls errors={errors} report={report} />
         {errors.length ? (
           <p role="alert">
-            Insufficient information. Correct highlighted fields. Other pages
-            retain the last valid values.
+            {tr(
+              "Insufficient information. Correct highlighted fields. Other pages retain the last valid values.",
+            )}
           </p>
         ) : (
           <>
             <div>
               <article>
-                <small>E4 / Baseline vs intervention</small>
-                <h3>Monthly comparison</h3>
+                <small>{tr("E4 / Baseline vs intervention")}</small>
+                <h3>{tr("Monthly comparison")}</h3>
                 <Compare m={m} />
                 <p>
-                  Surplus is a simplified pre-tax, pre-financing operating
-                  result. Rejected fabric earns nothing. Its cost is already
-                  included.
+                  {tr(
+                    "Surplus is a simplified pre-tax, pre-financing operating result. Rejected fabric earns nothing. Its cost is already included.",
+                  )}
                 </p>
               </article>
               <div className="actions">
@@ -135,17 +144,17 @@ export default function Lab() {
                     download(m, meta, "csv", fx, market, overrides)
                   }
                 >
-                  Download CSV
+                  {tr("Download CSV")}
                 </button>
                 <button
                   onClick={() =>
                     download(m, meta, "json", fx, market, overrides)
                   }
                 >
-                  Export JSON
+                  {tr("Export JSON")}
                 </button>
-                <Link to="/brief">Print management decision brief</Link>
-                <Link to="/risk">Compare scenarios →</Link>
+                <Link to="/brief">{tr("Print management decision brief")}</Link>
+                <Link to="/risk">{tr("Compare scenarios →")}</Link>
               </div>
             </div>
             <Results m={m} />
@@ -155,12 +164,13 @@ export default function Lab() {
       {!errors.length && (
         <>
           <DemandPlot m={m} />
-          <h2>Quality and investment trade-offs</h2>
+          <h2>{tr("Quality and investment trade-offs")}</h2>
           <Charts m={m} />
           <p>
-            Incremental operating benefit stands in for cash flow. Taxes,
-            financing, working capital changes and depreciation tax effects are
-            excluded. <Link to="/evidence">Equations and limitations</Link>
+            {tr(
+              "Incremental operating benefit stands in for cash flow. Taxes, financing, working capital changes and depreciation tax effects are excluded.",
+            )}{" "}
+            <Link to="/evidence">{tr("Equations and limitations")}</Link>
           </p>
         </>
       )}

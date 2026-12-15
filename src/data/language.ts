@@ -1,8 +1,16 @@
+import dictionary from "../i18n/my.json";
 import { createContext, useContext } from "react";
 export const Language = createContext(false);
 export function useText() {
   const my = useContext(Language);
-  return (english: string, burmese: string) => (my ? burmese : english);
+  function text(key: keyof typeof dictionary): string;
+  function text(english: string, burmese: string): string;
+  function text(english: string, burmese?: string) {
+    return my
+      ? (burmese ?? dictionary[english as keyof typeof dictionary])
+      : english;
+  }
+  return text;
 }
 export const disclosure =
   "This independent prototype is designed to explore how engineering and economic analysis might support small textile enterprises. Its usability, industrial applicability, and community benefits require further validation with relevant stakeholders.";

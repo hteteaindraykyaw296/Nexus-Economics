@@ -1,3 +1,4 @@
+import { useLabels } from "../../i18n/translate";
 import {
   fields,
   type Field,
@@ -16,6 +17,7 @@ export function Controls({
   errors: Field[];
   report: (e: Field[]) => void;
 }) {
+  const tr = useLabels();
   const { currency, convert, usd, apply } = useCurrency();
   const { m, set, meta, market, restore } = useLab(),
     [message, say] = useState("");
@@ -30,8 +32,8 @@ export function Controls({
     const money = unit.includes("USD");
     return (
       <div key={k}>
-        <label title={hint}>
-          {name} · {unit.replace("USD", currency)}
+        <label title={tr(hint)}>
+          {tr(name)} · {tr(unit.replace("USD", currency))}
           <input
             type="number"
             min={k === "years" ? 1 : 0}
@@ -57,9 +59,11 @@ export function Controls({
         </label>
         {errors.includes(k) && (
           <div role="alert">
-            {k === "years"
-              ? "Whole years 1–50"
-              : "Enter 0 to " + (money ? convert(max) : max)}
+            {tr(
+              k === "years"
+                ? "Whole years 1–50"
+                : tr("Enter 0 to ") + (money ? convert(max) : max),
+            )}
           </div>
         )}
       </div>
@@ -67,11 +71,13 @@ export function Controls({
   }
   return (
     <article className="controls">
-      <small>E3 / Model assumptions</small>
-      <h3>{market} inputs</h3>
-      <p>Hypothetical enterprise prices. Edit with local quotes.</p>
+      <small>{tr("E3 / Model assumptions")}</small>
+      <h3>
+        {tr(market)} {tr("inputs")}
+      </h3>
+      <p>{tr("Hypothetical enterprise prices. Edit with local quotes.")}</p>
       <label>
-        Load illustrative scenario
+        {tr("Load illustrative scenario")}
         <select
           value=""
           onChange={(e) => {
@@ -84,16 +90,18 @@ export function Controls({
           }}
         >
           <option disabled value="">
-            Choose a preset…
+            {tr("Choose a preset…")}
           </option>
           {Object.keys(presets).map((k) => (
-            <option key={k}>{k}</option>
+            <option key={k} value={k}>
+              {tr(k)}
+            </option>
           ))}
         </select>
       </label>
       <p>
-        {meta.scenarioName} · {meta.sourceProject} · {meta.evidenceType}{" "}
-        (origin, unverified)
+        {tr(meta.scenarioName)} · {tr(meta.sourceProject)} ·{" "}
+        {tr(meta.evidenceType)} {tr("(origin, unverified)")}
       </p>
       <button
         className="outline"
@@ -102,10 +110,10 @@ export function Controls({
           set(marketDefaults[market], initial);
         }}
       >
-        Reset to defaults
+        {tr("Reset to defaults")}
       </button>
       <label>
-        Production strategy
+        {tr("Production strategy")}
         <select
           value={m.strategy}
           onChange={(e) => {
@@ -114,15 +122,15 @@ export function Controls({
             set({ ...m, strategy: +e.target.value });
           }}
         >
-          <option value={0}>Planned output</option>
-          <option value={1}>Full-capacity production</option>
-          <option value={2}>Demand-responsive production</option>
+          <option value={0}>{tr("Planned output")}</option>
+          <option value={1}>{tr("Full-capacity production")}</option>
+          <option value={2}>{tr("Demand-responsive production")}</option>
         </select>
       </label>
       {field("capacity")}
       {m.strategy === 0 && field("volume")}
       {field("demand")}
-      <p>Illustrative share of maximum capacity</p>
+      <p>{tr("Illustrative share of maximum capacity")}</p>
       <div className="demands">
         {["Weak", "Base", "Strong"].map((s, i) => {
           const pct = [60, 85, 100][i];
@@ -136,14 +144,16 @@ export function Controls({
                 set({ ...m, demand: (m.capacity * pct) / 100 });
               }}
             >
-              {s} {pct}%
+              {tr(s)} {pct}%
             </button>
           );
         })}
       </div>
       {field("price")}
       {field("premium")}
-      <p>Premium is hypothetical willingness to pay for the intervention.</p>
+      <p>
+        {tr("Premium is hypothetical willingness to pay for the intervention.")}
+      </p>
       {field("fixed")}
       {field("other")}
       {field("holding")}
@@ -166,7 +176,7 @@ export function Controls({
         ] as const
       ).map(field)}
       <details>
-        <summary>Advanced controls</summary>
+        <summary>{tr("Advanced controls")}</summary>
         {(
           [
             "electric",
@@ -183,12 +193,13 @@ export function Controls({
         {field("importedEquipment")}
         {field("importedChemicals")}
         <p>
-          Downtime reduces intervention availability. Variable costs include
-          resources, labour, backup power and other expenses.
+          {tr(
+            "Downtime reduces intervention availability. Variable costs include resources, labour, backup power and other expenses.",
+          )}
         </p>
       </details>
       <label>
-        Import scenario JSON
+        {tr("Import scenario JSON")}
         <input
           type="file"
           accept=".json,application/json"
@@ -215,7 +226,7 @@ export function Controls({
           }}
         />
       </label>
-      <p role="status">{message}</p>
+      <p role="status">{tr(message)}</p>
     </article>
   );
 }

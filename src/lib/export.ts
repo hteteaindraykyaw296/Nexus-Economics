@@ -1,3 +1,4 @@
+import { translate } from "../i18n/translate";
 import { base, keys, type Model, fields } from "../data/scenarios";
 import { currencyTools, validRate, verifyRate } from "./currency";
 import { defaults, type Rate } from "../data/exchangeRates";
@@ -197,7 +198,7 @@ export function parseScenario(raw: string) {
     : undefined;
   return { m, meta, fx, overrides, market: j.market as Market | undefined };
 }
-export function csv(payload: ReturnType<typeof exchange>) {
+export function csv(payload: ReturnType<typeof exchange>, my = false) {
   const {
     results,
     inputs,
@@ -293,6 +294,11 @@ export function csv(payload: ReturnType<typeof exchange>) {
   return rows
     .map((row) =>
       row
+        .map((v) =>
+          my && (typeof v === "string" || typeof v === "boolean")
+            ? translate(String(v))
+            : v,
+        )
         .map(
           (v) =>
             '"' +
@@ -315,7 +321,9 @@ export function download(
 ) {
   const payload = exchange(m, meta, fx, market, overrides);
   const data =
-    type === "json" ? JSON.stringify(payload, null, 2) : csv(payload);
+    type === "json"
+      ? JSON.stringify(payload, null, 2)
+      : csv(payload, document.documentElement.lang === "my");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([data], {

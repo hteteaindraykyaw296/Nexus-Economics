@@ -1,3 +1,4 @@
+import { useLabels } from "../i18n/translate";
 import { useState } from "react";
 import { Camera } from "lucide-react";
 import { mediaCredits } from "../data/mediaCredits";
@@ -10,13 +11,14 @@ export function DocumentaryImage({
   priority?: boolean;
   details?: boolean;
 }) {
+  const tr = useLabels();
   const [failed, fail] = useState(false);
   const item = mediaCredits.find((p) => p.id === id)!;
   const root = import.meta.env.BASE_URL;
   return (
     <figure className="documentary" lang="en">
       {failed ? (
-        <p>{item.alt}</p>
+        <p>{tr(item.alt)}</p>
       ) : (
         <img
           src={root + item.localPath}
@@ -33,15 +35,15 @@ export function DocumentaryImage({
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
           onError={() => fail(true)}
-          alt={item.alt}
+          alt={tr(item.alt)}
         />
       )}
       <figcaption>
         <Camera size={16} aria-hidden="true" />
         <span>
-          <a href={item.sourceUrl}>{item.title}</a> · Photo by{" "}
-          {item.photographer} · <a href={item.licenseUrl}>{item.license}</a> ·
-          Resized
+          <a href={item.sourceUrl}>{tr(item.title)}</a> {tr("· Photo by")}{" "}
+          {tr(item.photographer)} ·{" "}
+          <a href={item.licenseUrl}>{tr(item.license)}</a> {tr("· Resized")}
         </span>
       </figcaption>
     </figure>

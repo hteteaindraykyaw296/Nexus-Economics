@@ -1260,12 +1260,12 @@ nav:lang(my) a,
 .researchNav:lang(my) button {
   line-height: 2;
 }
-@media (min-width: 1100px) and (max-width: 1350px) {
-  .top:lang(my) {
+@media (min-width: 1100px) and (max-width: 1399px) {
+  .top {
     flex-wrap: wrap;
     padding-top: 12px;
   }
-  .top:lang(my) nav {
+  .top nav {
     order: 4;
     flex-basis: 100%;
     justify-content: space-between;
@@ -1396,7 +1396,7 @@ nav .labLink.active {
 footer :focus-visible {
   outline-color: var(--gold);
 }
-@media (min-width: 1100px) and (max-width: 1350px) {
+@media (min-width: 1100px) and (max-width: 1399px) {
   .workbench:lang(my) aside {
     top: 144px;
   }
@@ -1414,5 +1414,79 @@ footer :focus-visible {
   }
   .brief h2 {
     margin: 8pt 0;
+  }
+}
+.mathGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.mathGrid label {
+  display: grid;
+  align-content: end;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.mathGrid :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+.math button {
+  white-space: normal;
+  height: auto;
+  margin: 0.25rem;
+  line-height: 1.8;
+}
+.math button[aria-pressed="true"] {
+  background: var(--wine);
+  color: white;
+}
+.math {
+  overflow-wrap: anywhere;
+  margin-block: 2rem;
+}
+.costBar {
+  display: block;
+  height: 0.85rem;
+  margin-top: 0.4rem;
+}
+section.math {
+  padding-block: 1rem;
+}
+.math button[aria-pressed="false"] {
+  background: var(--surface);
+  color: var(--wine);
+  border: 1px solid var(--wine);
+}
+.math button[aria-pressed="false"]:hover {
+  background: var(--ivory);
+}
+.math button[aria-pressed="true"]::before {
+  content: "✓ ";
+  margin-right: 0.5rem;
+}
+.math .mathGrid strong {
+  border-top: 2px solid var(--gold);
+  padding-top: 1rem;
+}
+.math input,
+.math select {
+  min-height: 48px;
+  line-height: 1.8;
+}
+.math summary {
+  cursor: pointer;
+  color: var(--wine);
+  font-weight: 600;
+  margin-block: 1rem;
+}
+@media screen {
+  .scroll:lang(my) :is(td, th) {
+    min-width: 7rem;
+    line-height: 1.95;
+  }
+  .scroll:lang(my) td:first-child {
+    min-width: 10rem;
   }
 }

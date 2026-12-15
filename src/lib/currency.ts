@@ -64,6 +64,7 @@ export function currencyTools(snapshot: Rate) {
 }
 export const CurrencyContext = createContext<{
   fx: Rate;
+  rates: Record<Currency, Rate>;
   select: (c: Currency) => void;
   apply: (r: Rate) => void;
 }>(null!);

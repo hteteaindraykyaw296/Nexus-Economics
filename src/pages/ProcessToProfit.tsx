@@ -1,3 +1,4 @@
+import { useLabels } from "../i18n/translate";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { base, options, presets } from "../data/scenarios";
@@ -55,16 +56,20 @@ export const process = [
   ],
 ];
 export default function Process() {
+  const tr = useLabels();
   const [i, step] = useState(2),
     [name, select] = useState("Base"),
     { set } = useLab();
   return (
     <>
-      <Title name="Process to Profit">
-        Follow a simplified cotton line. Select a stage to connect its
-        engineering function to the cost of saleable cloth.
+      <Title name={tr("Process to Profit")}>
+        {tr(
+          "Follow a simplified cotton line. Select a stage to connect its engineering function to the cost of saleable cloth.",
+        )}
       </Title>
-      <p>Water + heat + electricity + dyes and auxiliaries + labour ↓</p>
+      <p>
+        {tr("Water + heat + electricity + dyes and auxiliaries + labour ↓")}
+      </p>
       <div className="actions">
         {process.map(([s], j) => (
           <button
@@ -72,29 +77,33 @@ export default function Process() {
             className={i === j ? "" : "outline"}
             onClick={() => step(j)}
           >
-            {s}
+            {tr(s)}
             {j < 6 ? " →" : ""}
           </button>
         ))}
       </div>
       <article>
-        <small>E3 / Illustrative process</small>
-        <h2>{process[i][0]}</h2>
+        <small>{tr("E3 / Illustrative process")}</small>
+        <h2>{tr(process[i][0])}</h2>
         <div className="grid">
           {process[i].slice(1).map((s, j) => (
             <div key={s}>
               <b>
-                {["Function", "Inputs", "Economic effect", "Quality risk"][j]}
+                {tr(
+                  ["Function", "Inputs", "Economic effect", "Quality risk"][j],
+                )}
               </b>
-              <p>{s}</p>
+              <p>{tr(s)}</p>
             </div>
           ))}
         </div>
       </article>
       <p>
-        ↓ Wastewater · Rejected fabric · Reprocessing needs · Saleable products
+        {tr(
+          "↓ Wastewater · Rejected fabric · Reprocessing needs · Saleable products",
+        )}
       </p>
-      <h2>From engineering quantities to money</h2>
+      <h2>{tr("From engineering quantities to money")}</h2>
       <Table
         head={["Process measure", "Economic translation"]}
         rows={[
@@ -108,14 +117,17 @@ export default function Process() {
         ]}
       />
       <p>
-        Defects are hypothetical inputs. Neither uniformity nor uptake predicts
-        a validated rejection rate here.
+        {tr(
+          "Defects are hypothetical inputs. Neither uniformity nor uptake predicts a validated rejection rate here.",
+        )}
       </p>
       <label>
-        Scenario
+        {tr("Scenario")}
         <select value={name} onChange={(e) => select(e.target.value)}>
           {Object.keys({ ...presets, ...options }).map((k) => (
-            <option key={k}>{k}</option>
+            <option key={k} value={k}>
+              {tr(k)}
+            </option>
           ))}
         </select>
       </label>
@@ -130,7 +142,7 @@ export default function Process() {
           })
         }
       >
-        Use This Scenario in Feasibility Lab
+        {tr("Use This Scenario in Feasibility Lab")}
       </Link>
     </>
   );

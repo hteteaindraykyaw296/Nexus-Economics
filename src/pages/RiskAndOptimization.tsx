@@ -1,3 +1,4 @@
+import { useLabels } from "../i18n/translate";
 import { useCurrency } from "../lib/currency";
 import { useState } from "react";
 import {
@@ -20,6 +21,7 @@ import { fmt, calculate } from "../lib/economics";
 import { screen } from "../lib/optimization";
 import { exposedCosts, sensitivity } from "../lib/sensitivity";
 export default function Risk() {
+  const tr = useLabels();
   const { money, number, tick, currency } = useCurrency();
   const { m, set, meta } = useLab();
   const [target, toggle] = useState<"annual" | "npv">("npv");
@@ -28,9 +30,11 @@ export default function Risk() {
   const points = screen(m);
   return (
     <>
-      <Title name="Risk & Optimization">
-        Scenario tests, not forecasts. Presets replace lab inputs. The current
-        selection is {meta.scenarioName}.
+      <Title name={tr("Risk & Optimization")}>
+        {tr(
+          "Scenario tests, not forecasts. Presets replace lab inputs. The current selection is",
+        )}{" "}
+        {tr(meta.scenarioName)}.
       </Title>
       <div className="actions">
         {Object.entries(presets).map(([name, v]) => (
@@ -44,24 +48,23 @@ export default function Risk() {
               })
             }
           >
-            {name}
+            {tr(name)}
           </button>
         ))}
-        <Go to="/lab?mode=advanced">Return to lab</Go>
+        <Go to="/lab?mode=advanced">{tr("Return to lab")}</Go>
       </div>
       <article>
-        <small>E3 / Foreign cost exposure</small>
-        <h2>What if foreign currency costs 20% more?</h2>
+        <small>{tr("E3 / Foreign cost exposure")}</small>
+        <h2>{tr("What if foreign currency costs 20% more?")}</h2>
         <p>
-          Set the foreign-invoiced shares. This stress test raises only those
-          portions, keeping the valuation rate and local costs fixed. A separate
-          supplier price test affects imported equipment alone. The two shocks
-          are never stacked.
+          {tr(
+            "Set the foreign-invoiced shares. This stress test raises only those portions, keeping the valuation rate and local costs fixed. A separate supplier price test affects imported equipment alone. The two shocks are never stacked.",
+          )}
         </p>
         <div className="grid">
           {(["importedEquipment", "importedChemicals"] as const).map((k) => (
             <label key={k}>
-              {fields[k][0]} · {m[k]}%
+              {tr(fields[k][0])} · {tr(m[k])}%
               <input
                 type="range"
                 min={0}
@@ -74,43 +77,46 @@ export default function Risk() {
           ))}
         </div>
         <p aria-live="polite">
-          Stressed capital {money(stressed.capital)} · Intervention chemicals{" "}
-          {money(stressed.b.costs.Chemicals)}/mo · NPV {money(stressed.npv)} ·
-          Change {money(stressed.npv - calculate(m).npv)}
+          {tr("Stressed capital")} {money(stressed.capital)}{" "}
+          {tr("· Intervention chemicals")} {money(stressed.b.costs.Chemicals)}/
+          {tr("mo")} · NPV {money(stressed.npv)} {tr("· Change")}{" "}
+          {money(stressed.npv - calculate(m).npv)}
         </p>
       </article>
-      <h2>One variable at a time</h2>
+      <h2>{tr("One variable at a time")}</h2>
       <p>
-        Move each input ±20%, except rejection and downtime (±2 percentage
-        points). Keep all others fixed. Changes stop at input limits. Ranked by
-        largest absolute effect. Shared costs may affect both lines equally,
-        leaving the incremental result unchanged. Zero inputs stay zero under
-        percentage shocks.
+        {tr(
+          "Move each input ±20%, except rejection and downtime (±2 percentage points). Keep all others fixed. Changes stop at input limits. Ranked by largest absolute effect. Shared costs may affect both lines equally, leaving the incremental result unchanged. Zero inputs stay zero under percentage shocks.",
+        )}
       </p>
       <label>
-        Outcome
+        {tr("Outcome")}
         <select
           value={target}
           onChange={(e) => toggle(e.target.value as typeof target)}
         >
-          <option value="npv">Net present value</option>
-          <option value="annual">Annual incremental benefit</option>
+          <option value="npv">{tr("Net present value")}</option>
+          <option value="annual">{tr("Annual incremental benefit")}</option>
         </select>
       </label>
       <Plot
         height={550}
         title={
-          "Sensitivity tornado · change from " + money(calculate(m)[target])
+          tr("Sensitivity tornado · change from ") + money(calculate(m)[target])
         }
         summary={
-          "Largest tested swing · " +
-          data[0].label +
+          tr("Largest tested swing · ") +
+          tr(data[0].label) +
           " (" +
           money(data[0].impact) +
           ")"
         }
       >
-        <BarChart data={data} layout="vertical" barGap={0}>
+        <BarChart
+          data={data.map((v) => ({ ...v, label: tr(v.label) }))}
+          layout="vertical"
+          barGap={0}
+        >
           <XAxis tickFormatter={tick} type="number" />
           <YAxis type="category" width={126} interval={0} dataKey="label" />
           <ReferenceLine x={0} />
@@ -119,13 +125,13 @@ export default function Risk() {
           <Bar
             isAnimationActive={false}
             dataKey="low"
-            name="Lower input"
+            name={tr("Lower input")}
             fill={red}
           />
           <Bar
             isAnimationActive={false}
             dataKey="high"
-            name="Higher input"
+            name={tr("Higher input")}
             fill={teal}
           />
         </BarChart>
@@ -133,19 +139,19 @@ export default function Risk() {
       <Table
         head={[
           "Driver",
-          "Lower input Δ " + currency,
-          "Higher input Δ " + currency,
+          tr("Lower input Δ ") + currency,
+          tr("Higher input Δ ") + currency,
         ]}
         rows={data.map((d) => [d.label, number(d.low), number(d.high)])}
       />
-      <h2>Finite-scenario multi-objective screening</h2>
+      <h2>{tr("Finite-scenario multi-objective screening")}</h2>
       <p>
-        Maximize water savings and NPV among eligible designs. A design is
-        dominated if another matches both measures and improves at least one.
-        The comparison covers only these E3 assumptions.
+        {tr(
+          "Maximize water savings and NPV among eligible designs. A design is dominated if another matches both measures and improves at least one. The comparison covers only these E3 assumptions.",
+        )}
       </p>
       <label>
-        Maximum acceptable defects · {m.limit}%
+        {tr("Maximum acceptable defects ·")} {m.limit}%
         <input
           type="range"
           min="0"
@@ -157,15 +163,15 @@ export default function Risk() {
       </label>
       {calculate(m).a.water > 0 ? (
         <Plot
-          title={"Water saved (%) vs NPV (" + currency + ")"}
+          title={tr("Water saved (%) vs NPV (") + currency + ")"}
           summary={
             points
               .filter((p) => p.status === "Non-dominated")
-              .map((p) => p.name)
+              .map((p) => tr(p.name))
               .join(", ") +
             " · " +
             points.filter((p) => p.status === "Non-dominated").length +
-            " non-dominated designs"
+            tr(" non-dominated designs")
           }
         >
           <ScatterChart margin={{ top: 15, right: 25 }}>
@@ -189,14 +195,14 @@ export default function Risk() {
                 const p = payload?.[0]?.payload;
                 return p ? (
                   <article>
-                    {p.name}
+                    {tr(p.name)}
                     <br />
-                    Heat saved {fmt(p.energy)} kWh/mo
+                    {tr("Heat saved")} {fmt(p.energy)} {tr("kWh/mo")}
                     <br />
-                    Defects {p.model.newDefect}%<br />
-                    Capital {money(p.capital)}
+                    {tr("Defects")} {tr(p.model.newDefect)}%<br />
+                    {tr("Capital")} {money(p.capital)}
                     <br />
-                    Annual {money(p.annual)}
+                    {tr("Annual")} {money(p.annual)}
                     <br />
                     NPV {money(p.npv)}
                   </article>
@@ -207,7 +213,7 @@ export default function Risk() {
               <Scatter
                 isAnimationActive={false}
                 key={s}
-                name={s}
+                name={tr(s)}
                 data={points.filter((p) => p.status === s)}
                 fill={[teal, grey, red][i]}
                 shape={i === 0 ? "circle" : i === 1 ? "diamond" : "cross"}
@@ -217,20 +223,22 @@ export default function Risk() {
         </Plot>
       ) : (
         <p>
-          Enter positive baseline water and production for percentage screening.
+          {tr(
+            "Enter positive baseline water and production for percentage screening.",
+          )}
         </p>
       )}
       <Table
         head={[
-          "Scenario",
+          tr("Scenario"),
           "L/kg",
-          "Heat kWh/kg",
-          "Dose kg/kg",
-          "Defects %",
-          "Capital " + currency,
-          "Extra " + currency + "/mo",
-          "Water saved %",
-          "Annual " + currency,
+          tr("Heat kWh/kg"),
+          tr("Dose kg/kg"),
+          tr("Defects %"),
+          tr("Capital ") + currency,
+          tr("Extra ") + currency + "/" + tr("mo"),
+          tr("Water saved %"),
+          tr("Annual ") + currency,
           "NPV " + currency,
           "Status",
         ]}

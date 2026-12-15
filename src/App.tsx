@@ -1,3 +1,4 @@
+import { useLabels } from "./i18n/translate";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { Routes, Route, Link, NavLink, useLocation } from "react-router-dom";
 import { Language, useText, researchLinks } from "./data/language";
@@ -30,7 +31,9 @@ const Brief = lazy(() =>
 );
 const About = lazy(() => import("./pages/About"));
 const MarketIntelligence = lazy(() => import("./pages/MarketIntelligence"));
+const MathPage = lazy(() => import("./pages/Math"));
 const pages = [
+  ["/math", "Your Math", MathPage],
   ["/", "Home", Home],
   ["/community", "For Weavers & Small Enterprises", Community],
   ["/research", "Our Research", Research],
@@ -60,7 +63,11 @@ function Brand() {
   );
 }
 export default function App() {
-  const [my, setMy] = useState(false);
+  const [my, setMy] = useState(() => localStorage.getItem("language") === "my");
+  useEffect(() => {
+    document.documentElement.lang = my ? "my" : "en";
+    localStorage.setItem("language", my ? "my" : "en");
+  }, [my]);
   return (
     <Language.Provider value={my}>
       <Site my={my} setMy={setMy} />
@@ -68,6 +75,7 @@ export default function App() {
   );
 }
 function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
+  const tr = useLabels();
   const t = useText();
   const [research, expand] = useState(false);
   const [open, toggle] = useState(false),
@@ -81,8 +89,26 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
     },
   }));
   const { m, meta, overrides } = records[market];
-  const [currency, select] = useState<Currency>("MMK"),
+  const [currency, select] = useState<Currency>(() => {
+      const c = localStorage.getItem("currency");
+      return c === "THB" || c === "USD" ? c : "MMK";
+    }),
     [rates, store] = useState(defaults);
+  useEffect(() => localStorage.setItem("currency", currency), [currency]);
+  const [original, remember] = useState<Partial<typeof records>>({});
+  const prior = original[market];
+  function undo() {
+    if (prior) {
+      restore(market, prior.m, prior.meta, prior.overrides);
+      remember({ ...original, [market]: undefined });
+    }
+  }
+  function applyShock(v: Model) {
+    if (!prior) {
+      remember({ ...original, [market]: records[market] });
+      set(v);
+    }
+  }
   function apply(r: Rate) {
     store((prev) => ({ ...prev, [r.currency]: verifyRate(r) }));
     select(r.currency);
@@ -104,11 +130,13 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
     toggle(false);
     expand(false);
     window.scrollTo(0, 0);
-    document.title =
-      (pages.find((p) => p[0] === pathname)?.[1] ?? "Page") +
-      " | Nexus Economics";
     document.querySelector("main")?.focus({ preventScroll: true });
   }, [pathname, search]);
+  useEffect(() => {
+    document.title =
+      tr(pages.find((p) => p[0] === pathname)?.[1] ?? "Page") +
+      " | Nexus Economics";
+  }, [pathname, my]);
   function set(v: Model, id?: Meta) {
     if (id && id.scenarioId !== "demo") {
       // Presets change the process while retaining this market’s starting economics.
@@ -133,9 +161,21 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
     }));
   }
   return (
-    <CurrencyContext.Provider value={{ fx: rates[currency], select, apply }}>
+    <CurrencyContext.Provider
+      value={{ fx: rates[currency], rates, select, apply }}
+    >
       <Context.Provider
-        value={{ m, set, meta, market, switchMarket, restore, overrides }}
+        value={{
+          applyShock,
+          undo: prior ? undo : undefined,
+          m,
+          set,
+          meta,
+          market,
+          switchMarket,
+          restore,
+          overrides,
+        }}
       >
         <a
           className="skip"
@@ -145,7 +185,7 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
             document.querySelector("main")?.focus();
           }}
         >
-          Skip to content
+          {tr("Skip to content")}
         </a>
         <header
           lang={my ? "my" : "en"}
@@ -179,6 +219,7 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
             >
               {[
                 ["/", "Home", "ပင်မ"],
+                ["/math", "Your Math", "ကိုယ်တိုင်တွက်ရန်"],
                 ["/community", "For Weavers & Enterprises", "ရက်ကန်းလုပ်ငန်းရှင်များ"],
                 ["/market", "Market Insights", "ဈေးကွက်"],
               ].map(([url, en, mm]) => (
@@ -192,7 +233,7 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
                   aria-controls="submenu"
                   onClick={() => expand(!research)}
                 >
-                  {t("Our Research", "သုတေသန")}
+                  {t("Our Research")}
                   <ChevronDown size={15} />
                 </button>
                 {research && (
@@ -205,7 +246,7 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
                   </div>
                 )}
               </div>
-              <NavLink to="/about">{t("About", "အကြောင်း")}</NavLink>
+              <NavLink to="/about">{t("About")}</NavLink>
               <NavLink className="btn labLink" to="/lab">
                 <FlaskConical size={19} />
                 {t("Feasibility Lab", "တွက်ချက်ရန်")}
@@ -219,15 +260,19 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
                   value={my ? "my" : "en"}
                   onChange={(e) => setMy(e.target.value === "my")}
                 >
-                  <option value="en">EN</option>
-                  <option value="my">မြန်မာ</option>
+                  <option value="en" aria-label="EN — English">
+                    EN
+                  </option>
+                  <option value="my" aria-label="မြန်မာ — Burmese">
+                    မြန်မာ
+                  </option>
                 </select>
               </label>
               <CurrencySelector />
               <button
                 className="menu"
                 aria-expanded={open}
-                aria-label={t("Navigation", "စာမျက်နှာများ")}
+                aria-label={t("Navigation")}
                 aria-controls="nav"
                 onClick={() => {
                   toggle(!open);
@@ -246,11 +291,11 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
         </header>
         {my && (
           <div lang="my" className="draft">
-            မြန်မာဘာသာပြန် မူကြမ်း · စစ်ဆေးအတည်ပြုရန် လိုအပ်ပါသည်။ အသေးစိတ် သုတေသနကို
-            အင်္ဂလိပ်ဘာသာဖြင့် ဖော်ပြထားပါသည်။
+            မြန်မာဘာသာပြန် မူကြမ်း · စစ်ဆေးအတည်ပြုရန် လိုအပ်ပါသည်။
           </div>
         )}
         {[
+          "/math",
           "/lab",
           "/market",
           "/risk",
@@ -258,21 +303,21 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
           "/demo",
           "/evidence",
           "/brief",
-        ].includes(pathname) && <ExchangeRateSettings key={currency} />}
+        ].includes(pathname) && (
+          <ExchangeRateSettings key={currency + rates[currency].rate} />
+        )}
         <main
           id="main"
           tabIndex={-1}
-          lang={
-            my &&
-            ["/", "/community", "/lab", "/research", "/evidence"].includes(
-              pathname,
-            )
-              ? "my"
-              : "en"
-          }
+          lang={my ? "my" : "en"}
           className={pathname === "/" ? "" : "wrap inner"}
         >
-          <Suspense fallback={<p role="status">Loading…</p>}>
+          {prior && (
+            <button onClick={undo}>
+              {t("Restore pre-shock Lab scenario")}
+            </button>
+          )}
+          <Suspense fallback={<p role="status">{t("Loading…")}</p>}>
             <Routes>
               {pages.map(([url, , Page]) => (
                 <Route
@@ -280,14 +325,24 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
                   path={url}
                   element={
                     url === "/lab" ? (
-                      <Page key={market + currency + rates[currency].rate} />
+                      <Page
+                        key={
+                          market +
+                          currency +
+                          rates[currency].rate +
+                          Boolean(prior)
+                        }
+                      />
                     ) : (
                       <Page />
                     )
                   }
                 />
               ))}
-              <Route path="*" element={<Link to="/">Return home</Link>} />
+              <Route
+                path="*"
+                element={<Link to="/">{t("Return home")}</Link>}
+              />
             </Routes>
           </Suspense>
         </main>
@@ -297,17 +352,17 @@ function Site({ my, setMy }: { my: boolean; setMy: (v: boolean) => void }) {
             <div>
               {c.researcher}
               <br />
-              Independent exploratory research prototype.
+              {tr("Independent exploratory research prototype.")}
               <br />
-              The Nexus Initiative · Project 02 · SDG 9 and SDG 12
+              {tr("The Nexus Initiative · Project 02 · SDG 9 and SDG 12")}
             </div>
-            <Link to="/credits">Photo Credits</Link>
-            <Link to="/brief">Research brief</Link>
-            <Link to="/evidence">Evidence register</Link>
-            <a href={c.cottonNexusUrl}>Project 01 · Cotton Nexus ↗</a>
+            <Link to="/credits">{tr("Photo Credits")}</Link>
+            <Link to="/brief">{tr("Research brief")}</Link>
+            <Link to="/evidence">{tr("Evidence register")}</Link>
+            <a href={c.cottonNexusUrl}>{tr("Project 01 · Cotton Nexus ↗")}</a>
             {import.meta.env.VITE_SOURCE_ZIP && (
               <a href={import.meta.env.VITE_SOURCE_ZIP} download>
-                Download project ZIP
+                {tr("Download project ZIP")}
               </a>
             )}
           </div>

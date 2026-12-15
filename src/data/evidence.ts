@@ -7,10 +7,13 @@ export const sources = [
   ["UN DESA · Goal 12", "https://sdgs.un.org/goals/goal12"],
 ];
 const r = calculate(base);
-export const evidence = ({
-  number,
-  currency,
-}: ReturnType<typeof import("../lib/currency").currencyTools>) => [
+export const evidence = (
+  {
+    number,
+    currency,
+  }: ReturnType<typeof import("../lib/currency").currencyTools>,
+  tr: (s: string) => string = (s) => s,
+) => [
   ...sources.map(([name, url], i) => [
     "C" + i,
     i ? "SDG alignment" : "Process framing",
@@ -28,14 +31,14 @@ export const evidence = ({
     fields[k][0],
     "E3 · " +
       (fields[k][1].includes("USD")
-        ? "Hypothetical economic input"
-        : "Illustrative assumption"),
+        ? tr("Hypothetical economic input")
+        : tr("Illustrative assumption")),
     "Prototype defaults",
     (fields[k][1].includes("USD") ? number(base[k]) : base[k]) +
       " " +
       fields[k][1].replace("USD", currency),
     "v1.0 · Dec 2026",
-    fields[k][2] + ". No factory measurements.",
+    tr(fields[k][2]) + ". " + tr("No factory measurements."),
     "",
   ]),
   ...Object.entries({
@@ -53,7 +56,7 @@ export const evidence = ({
     "Base model",
     (u.includes("USD") ? number : fmt)(r[k as "annual"]) +
       " " +
-      u.replace("USD", currency),
+      tr(u).replace("USD", currency),
     "v1.0 · Dec 2026",
     "Constant flows, hypothetical prices",
     "",
@@ -72,7 +75,7 @@ export const evidence = ({
     "V" + i,
     "Source verification required.",
     "E2 candidate · unverified",
-    "User-supplied video " + id,
+    tr("User-supplied video ") + id,
     "—",
     "Unknown",
     "Excluded from analysis. Title, uploader, content and relevance unverified.",

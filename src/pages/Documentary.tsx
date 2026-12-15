@@ -1,3 +1,4 @@
+import { useLabels } from "../i18n/translate";
 import { Link } from "react-router-dom";
 import { mediaCredits, videos } from "../data/mediaCredits";
 import { DocumentaryImage } from "../components/DocumentaryImage";
@@ -26,7 +27,7 @@ export function Directory({ short = false }: { short?: boolean }) {
           GitHub <ArrowUpRight />
         </a>
       ) : (
-        <span>{t("GitHub repository unavailable", "GitHub လင့်ခ် မရရှိသေးပါ")}</span>
+        <span>{t("GitHub repository unavailable")}</span>
       )}
     </div>
   );
@@ -35,9 +36,7 @@ export function Research() {
   const t = useText();
   return (
     <>
-      <small>
-        {t("The Nexus Initiative / Research question", "သုတေသန မေးခွန်း")}
-      </small>
+      <small>{t("The Nexus Initiative / Research question")}</small>
       <h1>{t("Our Research", "ကျွန်ုပ်တို့၏ သုတေသန")}</h1>
       <blockquote>
         {t(
@@ -51,29 +50,29 @@ export function Research() {
   );
 }
 export function Credits() {
+  const tr = useLabels();
   return (
     <>
-      <small>Documentary archive</small>
-      <h1>Photo Credits</h1>
+      <small>{tr("Documentary archive")}</small>
+      <h1>{tr("Photo Credits")}</h1>
       <p>
-        Each photographer published their work on Wikimedia Commons under
-        Creative Commons Attribution-ShareAlike 4.0 International. The resized
-        copies retain that license. No photographer or person pictured is
-        presented as a participant or endorser.
+        {tr(
+          "Each photographer published their work on Wikimedia Commons under Creative Commons Attribution-ShareAlike 4.0 International. The resized copies retain that license. No photographer or person pictured is presented as a participant or endorser.",
+        )}
       </p>
       {mediaCredits.map((p) => (
         <section className="feature credit" key={p.id}>
           <DocumentaryImage id={p.id} details />
           <div>
-            <h2>{p.title}</h2>
+            <h2>{tr(p.title)}</h2>
             <p>
-              {p.photographer} · {p.date} · {p.location}
+              {tr(p.photographer)} · {tr(p.date)} · {tr(p.location)}
             </p>
             <p>
-              {p.textileType}. {p.modifications}
+              {tr(p.textileType)}. {tr(p.modifications)}
             </p>
-            <a href={p.sourceUrl}>Original on Wikimedia Commons</a> ·{" "}
-            <a href={p.licenseUrl}>License terms</a>
+            <a href={p.sourceUrl}>{tr("Original on Wikimedia Commons")}</a> ·{" "}
+            <a href={p.licenseUrl}>{tr("License terms")}</a>
           </div>
         </section>
       ))}
@@ -81,58 +80,59 @@ export function Credits() {
   );
 }
 export function Stories() {
+  const tr = useLabels();
   return (
     <>
       <div className="feature">
         <div>
-          <small>Documentary references</small>
-          <h1>Stories from the Loom</h1>
+          <small>{tr("Documentary references")}</small>
+          <h1>{tr("Stories from the Loom")}</h1>
           <p>
-            At Inle Lake, the photographs show cloth on the loom and colour
-            reflected in the water. Look at the spacing of the threads, the
-            reach of the tools and the position of the weaver’s hands.
+            {tr(
+              "At Inle Lake, the photographs show cloth on the loom and colour reflected in the water. Look at the spacing of the threads, the reach of the tools and the position of the weaver’s hands.",
+            )}
           </p>
           <p>
-            These images give context to questions about work and materials.
-            They cannot tell us a workshop’s costs, earnings or environmental
-            impact.
+            {tr(
+              "These images give context to questions about work and materials. They cannot tell us a workshop’s costs, earnings or environmental impact.",
+            )}
           </p>
-          <Link to="/credits">View photo credits →</Link>
+          <Link to="/credits">{tr("View photo credits →")}</Link>
         </div>
         <DocumentaryImage id="traditional-textile-work" priority />
       </div>
       <section className="feature">
         <DocumentaryImage id="weaving-inle-4" />
         <div>
-          <h2>What changes at the loom?</h2>
+          <h2>{tr("What changes at the loom?")}</h2>
           <p>
-            A change in thread or equipment can alter the feel of the work. Ask
-            the weaver which adjustments preserve the pattern, how long setup
-            takes and how they judge the finished cloth.
+            {tr(
+              "A change in thread or equipment can alter the feel of the work. Ask the weaver which adjustments preserve the pattern, how long setup takes and how they judge the finished cloth.",
+            )}
           </p>
         </div>
       </section>
-      <h2>External video references</h2>
+      <h2>{tr("External video references")}</h2>
       <p>
-        These supplied links are leads for further viewing. We could not verify
-        the titles, publishers, publication dates, contents or reuse rights. No
-        footage, quotations or interviews are used in the analysis.
+        {tr(
+          "These supplied links are leads for further viewing. We could not verify the titles, publishers, publication dates, contents or reuse rights. No footage, quotations or interviews are used in the analysis.",
+        )}
       </p>
       {videos.map((id, i) => (
         <article className="reference" key={id}>
           <a href={"https://youtu.be/" + id} target="_blank" rel="noreferrer">
-            Open video {i + 1} on YouTube ↗
+            {tr("Open video")} {i + 1} {tr("on YouTube ↗")}
           </a>{" "}
-          · {id}
+          · {tr(id)}
           <p>
-            Verification pending. Viewing question ·{" "}
-            {
+            {tr("Verification pending. Viewing question ·")}{" "}
+            {tr(
               [
                 "Which steps in production are shown?",
                 "What can be seen of working time and tools?",
                 "Which claims would require independent records?",
-              ][i]
-            }
+              ][i],
+            )}
           </p>
         </article>
       ))}

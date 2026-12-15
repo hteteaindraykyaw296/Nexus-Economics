@@ -1,3 +1,4 @@
+import { useLabels } from "../i18n/translate";
 import { useState } from "react";
 import { interventions, profiles } from "../data/interventions";
 import { fmt } from "../lib/economics";
@@ -10,14 +11,16 @@ const factors = [
   "Maintenance capability",
 ];
 export default function Adoption() {
+  const tr = useLabels();
   const [i, pick] = useState(0),
     [weights, set] = useState<number[]>([...profiles[0][2]]);
   const total = weights.reduce((a, b) => a + b);
   return (
     <>
-      <Title name="Industrial Adoption">
-        E5 · Proposed interventions for pilot testing. Benefits, capital needs
-        and complexity require site verification.
+      <Title name={tr("Industrial Adoption")}>
+        {tr(
+          "E5 · Proposed interventions for pilot testing. Benefits, capital needs and complexity require site verification.",
+        )}
       </Title>
       <Table
         head={[
@@ -30,13 +33,14 @@ export default function Adoption() {
         ]}
         rows={interventions.map((row) => row.slice(0, 6).map(String))}
       />
-      <h2>Technology screening matrix</h2>
+      <h2>{tr("Technology screening matrix")}</h2>
       <p>
-        Choose an illustrative enterprise to set initial weights. These profiles
-        and ratings are judgments, with no survey data.
+        {tr(
+          "Choose an illustrative enterprise to set initial weights. These profiles and ratings are judgments, with no survey data.",
+        )}
       </p>
       <label>
-        Enterprise
+        {tr("Enterprise")}
         <select
           value={i}
           onChange={(e) => {
@@ -47,16 +51,16 @@ export default function Adoption() {
         >
           {profiles.map(([name], j) => (
             <option key={name} value={j}>
-              {name}
+              {tr(name)}
             </option>
           ))}
         </select>
       </label>
-      <p>{profiles[i][1]}</p>
+      <p>{tr(profiles[i][1])}</p>
       <div className="grid five">
         {factors.map((name, j) => (
           <label key={j}>
-            {name} · {weights[j]}
+            {tr(name)} · {tr(weights[j])}
             <input
               type="range"
               min="0"
@@ -70,9 +74,11 @@ export default function Adoption() {
         ))}
       </div>
       <p>
-        Rating 1–5, higher is better. Multiply each rating by its weight and
-        divide the sum by total weight ({total}).{" "}
-        {total === 0 ? "Select a positive weight to score designs." : ""}
+        {tr(
+          "Rating 1–5, higher is better. Multiply each rating by its weight and divide the sum by total weight (",
+        )}
+        {tr(total)}).{" "}
+        {tr(total === 0 ? "Select a positive weight to score designs." : "")}
       </p>
       <Table
         head={["Technology", ...factors, "Score / 5"]}
@@ -87,21 +93,22 @@ export default function Adoption() {
           ),
         ])}
       />
-      <h2>Myanmar · questions for fieldwork</h2>
+      <h2>{tr("Myanmar · questions for fieldwork")}</h2>
       <div className="grid">
         <article>
-          <h3>Capital and supply</h3>Can financing cover imported equipment and
-          exchange-rate exposure? Check chemical supply, spare parts and lead
-          times against production schedules.
+          <h3>{tr("Capital and supply")}</h3>
+          {tr(
+            "Can financing cover imported equipment and exchange-rate exposure? Check chemical supply, spare parts and lead times against production schedules.",
+          )}
         </article>
         <article>
-          <h3>Operations and markets</h3>Can energy reliability, workforce
-          training and maintenance capacity sustain output? Test how scale
-          changes unit cost and whether quality meets buyers’ competitive
-          requirements.
+          <h3>{tr("Operations and markets")}</h3>
+          {tr(
+            "Can energy reliability, workforce training and maintenance capacity sustain output? Test how scale changes unit cost and whether quality meets buyers’ competitive requirements.",
+          )}
         </article>
       </div>
-      <h2>Implementation roadmap</h2>
+      <h2>{tr("Implementation roadmap")}</h2>
       <div className="actions">
         {[
           "Resource audit",
@@ -112,14 +119,14 @@ export default function Adoption() {
           "Conditional implementation",
         ].map((s, i) => (
           <b key={s}>
-            {i + 1}. {s}
+            {i + 1}. {tr(s)}
           </b>
         ))}
       </div>
       <p>
-        Investigate shared wastewater treatment, cooperative equipment
-        ownership, leasing and operator training services. Each concept needs
-        local cost and governance checks.
+        {tr(
+          "Investigate shared wastewater treatment, cooperative equipment ownership, leasing and operator training services. Each concept needs local cost and governance checks.",
+        )}
       </p>
     </>
   );
